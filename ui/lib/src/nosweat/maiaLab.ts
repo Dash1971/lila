@@ -137,7 +137,8 @@ export class MaiaLab {
     const focus = active && view.contains(active) ? active.dataset.labMove : undefined;
     const descriptionFocused = !!active?.closest('[data-lab-description]');
     const moves = labMoves(data);
-    if (!moves.includes(this.selected)) this.selected = moves[0] ?? '';
+    // Description links may inspect a legal move outside the automatic chart set.
+    if (!legalUcis(data.fen).includes(this.selected)) this.selected = moves[0] ?? '';
     const white = position(data.fen).turn === 'white';
     const name = (uci: string) => san(data.fen, uci);
     const probability = (uci: string) => {

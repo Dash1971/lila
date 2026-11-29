@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 
+import { legalUcis } from '../src/nosweat/core';
 import type { MaiaLabSnapshot } from '../src/nosweat/maiaLabModel';
+import { ratingSamples } from '../src/nosweat/ratingChart';
 
 let destroyed = 0;
 let boardConfig: any;
@@ -156,4 +158,32 @@ test('opening is gated and explore closes before changing the native tree', asyn
   assert.deepEqual(events, ['start']);
   document.querySelector<HTMLButtonElement>('[data-lab-explore]')!.click();
   assert.deepEqual(events, ['start', 'stop', 'c4f1']);
+});
+
+test('description links inspect strong legal moves omitted from the automatic chart set', async () => {
+  const snapshot = data();
+  const policy = snapshot.byRating.get(2600)!;
+  snapshot.byRating = new Map(ratingSamples.map(r => [r, policy]));
+  for (const uci of legalUcis(snapshot.fen))
+    if (!snapshot.scores.has(uci)) snapshot.scores.set(uci, { depth: 12, score: { cp: 1000 } });
+  const lab = new MaiaLab({
+    snapshot: () => snapshot,
+    start: () => {},
+    stop: () => {},
+    hover: () => {},
+    explore: () => {},
+  });
+  await lab.open();
+  assert.equal(document.querySelector('tbody [data-lab-move="c4c2"]'), null);
+  const link = document.querySelector<HTMLButtonElement>('[data-lab-description] [data-lab-move="c4c2"]');
+  assert.ok(link, 'the description names the rarer strong continuation');
+  link.click();
+  assert.deepEqual(boardConfig.lastMove, ['c4', 'c2']);
+  assert.equal(document.querySelector('[data-lab-selected]')!.textContent, 'Selected move: Qc2');
+  assert.equal(
+    document.querySelectorAll('.nosweat-rating-series').length,
+    2,
+    'inspection does not add candidates',
+  );
+  lab.close();
 });
