@@ -1253,6 +1253,7 @@ Leave empty to start games from the normal initial position.</string>
     <string name="muteLabMoveMap">Move map</string>
     <string name="muteLabMoveCount">%s moves</string>
     <string name="muteLabShow">Show candidates</string>
+    <string name="muteLabAutomatic">Automatic</string>
     <string name="muteLabProbability">Maia probability</string>
     <string name="muteLabEvaluation">Stockfish evaluation</string>
     <string name="muteLabWinrate">Empirical Stockfish win rate (side to move)</string>

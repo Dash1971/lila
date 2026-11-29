@@ -1249,6 +1249,7 @@ Deixe em branco para começar as partidas na posição inicial padrão.</string>
     <string name="muteLabMoveMap">Mapa de lances</string>
     <string name="muteLabMoveCount">%s lances</string>
     <string name="muteLabShow">Mostrar candidatos</string>
+    <string name="muteLabAutomatic">Automático</string>
     <string name="muteLabProbability">Probabilidade da Maia</string>
     <string name="muteLabEvaluation">Avaliação do Stockfish</string>
     <string name="muteLabWinrate">Taxa de vitória empírica do Stockfish (lado a jogar)</string>

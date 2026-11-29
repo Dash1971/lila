@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { mock, test } from 'node:test';
 
+import { legalUcis } from '../src/nosweat/core';
 import type { MaiaLabSnapshot } from '../src/nosweat/maiaLabModel';
+import { ratingSamples } from '../src/nosweat/ratingChart';
 
 let destroyed = 0;
 let boardConfig: any;
@@ -71,8 +74,8 @@ function data(): MaiaLabSnapshot {
 }
 test('shared dialog updates live data, selected rating/move, map, mini-board and native explore', async () => {
   let snapshot: MaiaLabSnapshot | undefined = data();
-  let started = 0,
-    stopped = 0;
+  let started = 0;
+  let stopped = 0;
   const hovered: (string | undefined)[] = [];
   const explored: string[] = [];
   const lab = new MaiaLab({
@@ -83,6 +86,11 @@ test('shared dialog updates live data, selected rating/move, map, mini-board and
     explore: uci => explored.push(uci),
   });
   await lab.open();
+  assert.equal(
+    document.querySelector<HTMLSelectElement>('[data-lab-count]')!.value,
+    'auto',
+    'Automatic is the default',
+  );
   assert.equal(started, 1);
   assert.equal(boardConfig.orientation, 'black');
   assert.equal(document.body.classList.contains('is2d'), false);
@@ -91,7 +99,7 @@ test('shared dialog updates live data, selected rating/move, map, mini-board and
     'the body-mounted dialog supplies its own native board and piece theme scope',
   );
   assert.ok(
-    !document.querySelector('[data-lab-details]')!.textContent!.includes('Evaluation loss'),
+    !document.querySelector('[data-lab-details]')!.textContent.includes('Evaluation loss'),
     'forced mates do not invent pawn losses',
   );
   const view = document.body;
@@ -137,10 +145,11 @@ test('shared dialog updates live data, selected rating/move, map, mini-board and
   assert.deepEqual(explored, []);
 });
 test('opening is gated and explore closes before changing the native tree', async () => {
-  let snapshot: MaiaLabSnapshot | undefined;
+  let available = false;
+  const snapshot = data();
   const events: string[] = [];
   const lab = new MaiaLab({
-    snapshot: () => snapshot,
+    snapshot: () => (available ? snapshot : undefined),
     start: () => events.push('start'),
     stop: () => events.push('stop'),
     hover: () => {},
@@ -148,10 +157,134 @@ test('opening is gated and explore closes before changing the native tree', asyn
   });
   await lab.open();
   assert.deepEqual(events, []);
-  snapshot = data();
+  available = true;
   await lab.open();
   await lab.open();
   assert.deepEqual(events, ['start']);
   document.querySelector<HTMLButtonElement>('[data-lab-explore]')!.click();
   assert.deepEqual(events, ['start', 'stop', 'c4f1']);
+});
+
+test('description links inspect strong legal moves omitted from the automatic chart set', async () => {
+  const snapshot = data();
+  const policy = snapshot.byRating.get(2600)!;
+  snapshot.byRating = new Map(ratingSamples.map(r => [r, policy]));
+  for (const uci of legalUcis(snapshot.fen))
+    if (!snapshot.scores.has(uci)) snapshot.scores.set(uci, { depth: 12, score: { cp: 1000 } });
+  const lab = new MaiaLab({
+    snapshot: () => snapshot,
+    start: () => {},
+    stop: () => {},
+    hover: () => {},
+    explore: () => {},
+  });
+  await lab.open();
+  assert.equal(document.querySelector('tbody [data-lab-move="c4c2"]'), null);
+  const link = document.querySelector<HTMLButtonElement>('[data-lab-description] [data-lab-move="c4c2"]');
+  assert.ok(link, 'the description names the rarer strong continuation');
+  link.click();
+  assert.deepEqual(boardConfig.lastMove, ['c4', 'c2']);
+  assert.equal(document.querySelector('[data-lab-selected]')!.textContent, 'Selected move: Qc2');
+  assert.equal(
+    document.querySelectorAll('.nosweat-rating-series').length,
+    2,
+    'inspection does not add candidates',
+  );
+  lab.close();
+});
+
+test('Lab starts in Automatic, offers optional six/eight, and returns to Automatic on reopening', async () => {
+  const snapshot = data();
+  const policy = snapshot.byRating.get(2600)!;
+  snapshot.byRating.set(2600, [
+    ...policy,
+    ...legalUcis(snapshot.fen)
+      .filter(uci => !policy.some(p => p.uci === uci))
+      .map(uci => ({ uci, probability: 0.001 })),
+  ]);
+  const lab = new MaiaLab({
+    snapshot: () => snapshot,
+    start: () => {},
+    stop: () => {},
+    hover: () => {},
+    explore: () => {},
+  });
+  await lab.open();
+  const select = document.querySelector<HTMLSelectElement>('[data-lab-count]')!;
+  const rows = () => document.querySelectorAll('tbody [data-lab-move]').length;
+  assert.equal(select.value, 'auto');
+  assert.equal(rows(), 2);
+  for (const count of [6, 8]) {
+    select.value = String(count);
+    select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    assert.equal(rows(), count);
+    assert.equal(document.querySelectorAll('.nosweat-rating-series').length, count);
+  }
+  select.value = 'auto';
+  select.dispatchEvent(new window.Event('change', { bubbles: true }));
+  assert.equal(rows(), 2);
+  select.value = '8';
+  select.dispatchEvent(new window.Event('change', { bubbles: true }));
+  lab.close();
+  await lab.open();
+  assert.equal(document.querySelector<HTMLSelectElement>('[data-lab-count]')!.value, 'auto');
+  assert.equal(rows(), 2);
+  lab.close();
+});
+
+test('Automatic and optional move counts render from native catalogs in all ten locales', async () => {
+  const original = globalThis.i18n;
+  const source = readFileSync(new URL('../../../translation/source/site.xml', import.meta.url), 'utf8');
+  try {
+    for (const locale of [
+      'en-US',
+      'de-DE',
+      'es-ES',
+      'fr-FR',
+      'hi-IN',
+      'ja-JP',
+      'ko-KR',
+      'pt-BR',
+      'ru-RU',
+      'zh-CN',
+    ]) {
+      const xml = readFileSync(
+        new URL(`../../../translation/dest/site/${locale}.xml`, import.meta.url),
+        'utf8',
+      );
+      const value = (key: string) => {
+        const pattern = new RegExp(`<string name="mute${key}">([^<]+)</string>`);
+        const text = xml.match(pattern)?.[1] ?? source.match(pattern)?.[1];
+        assert.ok(text, `${locale}: ${key}`);
+        return text;
+      };
+      assert.ok(xml.includes('name="muteLabAutomatic"'), locale);
+      (globalThis as any).i18n = {
+        site: Object.fromEntries(
+          ['LabAutomatic', 'LabShow', 'LabMoveCount'].map(key => ['mute' + key, value(key)]),
+        ),
+      };
+      const lab = new MaiaLab({
+        snapshot: () => data(),
+        start: () => {},
+        stop: () => {},
+        hover: () => {},
+        explore: () => {},
+      });
+      await lab.open();
+      const select = document.querySelector<HTMLSelectElement>('[data-lab-count]')!;
+      assert.equal(select.getAttribute('aria-label'), value('LabShow'));
+      assert.deepEqual(
+        [...select.options].map(o => o.textContent),
+        [
+          value('LabAutomatic'),
+          value('LabMoveCount').replace('%s', '6'),
+          value('LabMoveCount').replace('%s', '8'),
+        ],
+      );
+      lab.close();
+    }
+  } finally {
+    (globalThis as any).i18n = original;
+  }
 });

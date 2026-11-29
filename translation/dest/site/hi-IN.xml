@@ -1077,6 +1077,7 @@
     <string name="muteLabMoveMap">चालों का मानचित्र</string>
     <string name="muteLabMoveCount">%s चालें</string>
     <string name="muteLabShow">संभावित चालें दिखाएँ</string>
+    <string name="muteLabAutomatic">स्वचालित</string>
     <string name="muteLabProbability">Maia की संभावना</string>
     <string name="muteLabEvaluation">Stockfish मूल्यांकन</string>
     <string name="muteLabWinrate">अनुभवजन्य Stockfish जीत दर (जिसकी बारी है)</string>
