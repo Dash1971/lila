@@ -10,7 +10,7 @@ import {
   labQualities,
   type MaiaLabSnapshot,
 } from '../src/nosweat/maiaLabModel';
-import { ratingSamples } from '../src/nosweat/ratingChart';
+import { chartMoves, ratingSamples } from '../src/nosweat/ratingChart';
 
 const fen = '5rk1/3Q1p2/6p1/P5r1/R1q1n3/7B/7P/5R1K b - - 0 1';
 function fixture(): MaiaLabSnapshot {
@@ -51,16 +51,17 @@ function fixture(): MaiaLabSnapshot {
     ),
   };
 }
-test('six/eight candidates retain the engine answer, legal moves and raw probabilities', () => {
+test('Lab shares the automatic compact candidates, retaining rare engine answers and raw probabilities', () => {
   const data = fixture();
-  for (const count of [6, 8]) {
-    const moves = labMoves(data, 2600, count);
-    assert.equal(moves.length, count);
-    assert.equal(new Set(moves).size, count);
-    assert.ok(moves.includes('c4f1'));
-    assert.ok(moves.includes('c4e2'));
-    assert.ok(moves.every(uci => legalUcis(fen).includes(uci)));
-  }
+  const moves = labMoves(data);
+  assert.deepEqual(
+    moves,
+    chartMoves(data.byRating, [], ['c4f1'], uci => labQualities(data).get(uci)?.quality === 'blunder'),
+  );
+  assert.deepEqual(moves, ['c4f1', 'c4e2']);
+  assert.ok(moves.every(uci => legalUcis(fen).includes(uci)));
+  data.rating = 600;
+  assert.deepEqual(labMoves(data), moves, 'moving the slider does not change the candidate set');
   assert.equal(labProbability(data, 2600, 'c4f1'), 0.022);
   data.byRating.delete(1200);
   assert.equal(labProbability(data, 1200, 'c4f1'), undefined);
@@ -108,7 +109,7 @@ test('malformed and illegal scores remain unknown and cannot yield a narrative',
 test('terminal positions do not request a move or invent an outcome', () => {
   const data = fixture();
   data.fen = '7k/6Q1/5K2/8/8/8/8/8 b - - 0 1';
-  assert.deepEqual(labMoves(data, 2600, 8), []);
+  assert.deepEqual(labMoves(data), []);
   assert.deepEqual(describeLabPosition(data), [{ key: 'LabTerminal' }]);
 });
 test('catalog formatting supports native functions, argument reordering and escaped text as text', () => {

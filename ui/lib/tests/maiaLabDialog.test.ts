@@ -71,8 +71,8 @@ function data(): MaiaLabSnapshot {
 }
 test('shared dialog updates live data, selected rating/move, map, mini-board and native explore', async () => {
   let snapshot: MaiaLabSnapshot | undefined = data();
-  let started = 0,
-    stopped = 0;
+  let started = 0;
+  let stopped = 0;
   const hovered: (string | undefined)[] = [];
   const explored: string[] = [];
   const lab = new MaiaLab({
@@ -83,6 +83,7 @@ test('shared dialog updates live data, selected rating/move, map, mini-board and
     explore: uci => explored.push(uci),
   });
   await lab.open();
+  assert.equal(document.querySelector('[data-lab-count]'), null, 'candidate count is automatic');
   assert.equal(started, 1);
   assert.equal(boardConfig.orientation, 'black');
   assert.equal(document.body.classList.contains('is2d'), false);
@@ -91,7 +92,7 @@ test('shared dialog updates live data, selected rating/move, map, mini-board and
     'the body-mounted dialog supplies its own native board and piece theme scope',
   );
   assert.ok(
-    !document.querySelector('[data-lab-details]')!.textContent!.includes('Evaluation loss'),
+    !document.querySelector('[data-lab-details]')!.textContent.includes('Evaluation loss'),
     'forced mates do not invent pawn losses',
   );
   const view = document.body;
@@ -137,10 +138,11 @@ test('shared dialog updates live data, selected rating/move, map, mini-board and
   assert.deepEqual(explored, []);
 });
 test('opening is gated and explore closes before changing the native tree', async () => {
-  let snapshot: MaiaLabSnapshot | undefined;
+  let available = false;
+  const snapshot = data();
   const events: string[] = [];
   const lab = new MaiaLab({
-    snapshot: () => snapshot,
+    snapshot: () => (available ? snapshot : undefined),
     start: () => events.push('start'),
     stop: () => events.push('stop'),
     hover: () => {},
@@ -148,7 +150,7 @@ test('opening is gated and explore closes before changing the native tree', asyn
   });
   await lab.open();
   assert.deepEqual(events, []);
-  snapshot = data();
+  available = true;
   await lab.open();
   await lab.open();
   assert.deepEqual(events, ['start']);
