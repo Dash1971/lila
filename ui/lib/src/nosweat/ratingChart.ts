@@ -1,7 +1,14 @@
 import { hl, type Hooks, type VNode } from 'lib/view';
 
 import type { Candidate } from './core';
-import { chartLabels, chartTicks, standardDomains } from './ratingChartLayout';
+import {
+  chartLabels,
+  chartTicks,
+  chartShareText,
+  nameColor,
+  nestedWidths,
+  standardDomains,
+} from './ratingChartLayout';
 import { reviewMove } from './reviewEvents';
 
 // Maia platform (GPL-3.0), 50083f295d7043b54eeaa2f53f459b1c5aee9937:
@@ -114,6 +121,23 @@ function chartArea(
 }
 
 const moveColor = (uci: string, options: RatingChartOptions) => options.color?.(uci) ?? 'var(--c-font-dim)';
+
+// Resolve the existing native panel variable, so Maia's contrast rule uses Mute's background.
+function chartPanelColor(): string {
+  const probe = document.createElement('span');
+  probe.hidden = true;
+  probe.style.color = 'var(--c-bg-box)';
+  document.body.append(probe);
+  const rgb = window
+    .getComputedStyle(probe)
+    .color.match(/[\d.]+/g)
+    ?.slice(0, 3);
+  probe.remove();
+  return rgb?.length === 3
+    ? '#' + rgb.map(c => Math.round(Number(c)).toString(16).padStart(2, '0')).join('')
+    : '#1b2929';
+}
+const shareText = (p: number) => chartShareText(p, document.documentElement.lang || 'en-US');
 const describe = (
   uci: string,
   rating: number,
@@ -122,7 +146,7 @@ const describe = (
   options: RatingChartOptions,
 ) =>
   options.describe?.(uci, rating, probability) ??
-  `${name(uci)} · Maia ${rating} · ${(probability * 100).toFixed(1)}% · Stockfish quality unavailable`;
+  `${name(uci)} · Maia ${rating} · ${shareText(probability)} · Stockfish quality unavailable`;
 
 export function ratingLegend(
   data: Map<number, Candidate[]>,
@@ -130,6 +154,7 @@ export function ratingLegend(
   preview: (uci: string) => void,
   options: RatingChartOptions = {},
 ): VNode {
+  const panel = chartPanelColor();
   return hl(
     'div.nosweat-chart-legend',
     (options.moves ?? chartMoves(data, options.primary, options.stockfish, options.isBlunder)).map(uci =>
@@ -139,7 +164,7 @@ export function ratingLegend(
           key: uci,
           attrs: {
             type: 'button',
-            style: `color:${moveColor(uci, options)}`,
+            style: `color:${nameColor(moveColor(uci, options), panel)}`,
             'data-move': uci,
             title: options.previewLabel?.(name(uci)) ?? `Preview ${name(uci)}`,
           },
@@ -182,6 +207,7 @@ function showTooltip(
     return;
   }
   tooltipRatings.set(host, rating);
+  const panel = chartPanelColor();
   const heading = document.createElement('strong');
   heading.textContent = `Maia ${rating}`;
   const rows = [...moves]
@@ -191,12 +217,12 @@ function showTooltip(
       if (probability === undefined) return [];
       const row = document.createElement('div');
       row.className = 'nosweat-rating-tooltip-row';
-      row.style.color = moveColor(uci, options);
+      row.style.color = nameColor(moveColor(uci, options), panel);
       row.title = describe(uci, rating, probability, name, options);
       const label = document.createElement('span');
       label.textContent = name(uci);
       const value = document.createElement('span');
-      value.textContent = `${(probability * 100).toFixed(1)}%`;
+      value.textContent = shareText(probability);
       row.append(label, value);
       return [row];
     });
@@ -213,6 +239,8 @@ function highlightMove(host: Element, uci?: string): void {
   const active = groups.find(group => group.getAttribute('data-move') === uci);
   if (!active) host.removeAttribute('data-hover-move');
   for (const group of groups) group.style.opacity = !active || group === active ? '1' : '0.18';
+  for (const area of host.querySelectorAll<SVGPathElement>('[data-area-move]'))
+    area.style.opacity = !active || area.getAttribute('data-area-move') === uci ? '1' : '0.15';
   for (const label of host.querySelectorAll<SVGGElement>('[data-label-move]'))
     label.style.opacity = !active || label.getAttribute('data-label-move') === uci ? '1' : '0.18';
   const layer = host.querySelector('.nosweat-rating-highlight');
@@ -340,17 +368,14 @@ export function ratingChart(
       (probabilityAt(data, rankRating, b) ?? 0) - (probabilityAt(data, rankRating, a) ?? 0) ||
       moves.indexOf(a) - moves.indexOf(b),
   );
-  const main = new Set([...ordered.slice(0, 3), ...(options.stockfish?.slice(0, 1) ?? [])]);
   const lines = ordered.map(uci => ({
     uci,
     name: name(uci),
     values: ratingSamples.map(r => probabilityAt(data, r, uci)),
   }));
-  const locale = document.documentElement.lang || 'en-US';
-  const share = (p: number) =>
-    new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: p < 0.1 ? 1 : 0 }).format(p);
+  const share = shareText;
+  const panel = chartPanelColor();
   const labels = chartLabels(lines, selected, width, height, i => x(ratingSamples[i]), y, share);
-  const lineWidths = [3.5, 2.8, 2.25, 1.75, 1.4, 1.15];
   const attachSurface = (vnode: VNode) => {
     const svg = vnode.elm as SVGSVGElement;
     svg.onmousemove = event => {
@@ -536,17 +561,29 @@ export function ratingChart(
                 [
                   hl('stop', {
                     attrs: {
-                      offset: '5%',
+                      offset: '0%',
                       'stop-color': moveColor(uci, options),
-                      'stop-opacity': main.has(uci) ? 0.18 : 0.07,
+                      'stop-opacity': 0.2,
                     },
                   }),
                   hl('stop', {
-                    attrs: { offset: '95%', 'stop-color': moveColor(uci, options), 'stop-opacity': 0 },
+                    attrs: { offset: '100%', 'stop-color': moveColor(uci, options), 'stop-opacity': 0 },
                   }),
                 ],
               ),
             ),
+          ),
+          // As in Maia, all washes sit behind all curves, not over earlier lines.
+          ...[...ordered].reverse().map(uci =>
+            hl('path.nosweat-rating-area', {
+              key: `area-${uci}`,
+              attrs: {
+                'data-area-move': uci,
+                d: chartArea(data, uci, x, y),
+                fill: `url(#${gradientPrefix}-${uci})`,
+                'pointer-events': 'none',
+              },
+            }),
           ),
           ...(selectedRating === undefined
             ? []
@@ -582,22 +619,14 @@ export function ratingChart(
               'g.nosweat-rating-series',
               { key: uci, attrs: { 'data-move': uci, id: `${gradientPrefix}-series-${uci}` } },
               [
-                hl('path.nosweat-rating-area', {
-                  attrs: {
-                    d: chartArea(data, uci, x, y),
-                    fill: `url(#${gradientPrefix}-${uci})`,
-                    'pointer-events': 'none',
-                  },
-                }),
                 hl('path.nosweat-rating-line', {
                   attrs: {
                     d: chartPath(data, uci, x, y),
                     fill: 'none',
                     stroke: color,
-                    'stroke-width': main.has(uci)
-                      ? Math.max(2, lineWidths[Math.min(rank, 5)])
-                      : lineWidths[Math.min(rank, 5)],
-                    opacity: main.has(uci) ? 1 : 0.65,
+                    'stroke-width': nestedWidths[Math.min(rank, nestedWidths.length - 1)],
+                    opacity: 1,
+                    'stroke-linecap': 'round',
                     'stroke-linejoin': 'round',
                     'pointer-events': 'none',
                   },
@@ -682,7 +711,7 @@ export function ratingChart(
                       y: label.y,
                       'dominant-baseline': 'central',
                       'text-anchor': label.anchor,
-                      fill: moveColor(label.uci, options),
+                      fill: nameColor(moveColor(label.uci, options), panel),
                       'font-size': label.size,
                       'font-weight': 600,
                       'data-move': label.uci,

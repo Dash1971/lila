@@ -243,3 +243,27 @@ test('puzzle popup shares native context but cannot expose assistance while solv
   assert.equal(source.snapshot(), undefined);
   model.cancel();
 });
+
+test('puzzle Lab carries only a native marked solution continuation, and never exposes it during play', () => {
+  const ctrl = {
+    mode: 'view',
+    cevalEnabled: () => true,
+    threatMode: () => false,
+    node: { fen, outcome: () => undefined, children: [{ uci: 'e2e4' }, { uci: 'd2d4', puzzle: 'good' }] },
+    nodeList: [{ fen }],
+    data: { puzzle: { id: 'solution' } },
+    flipped: () => false,
+    pov: 'white',
+    setAutoShapes: () => {},
+    redraw: () => {},
+    ceval: { hovering: () => null },
+  } as unknown as PuzzleCtrl;
+  const model = new PuzzleMaia(ctrl);
+  const source = (model as any).lab.source;
+  assert.equal(source.snapshot().puzzleSolution, 'd2d4');
+  ctrl.node.children = [];
+  assert.equal(source.snapshot().puzzleSolution, undefined, 'an unmarked variation is not the puzzle answer');
+  ctrl.mode = 'play';
+  assert.equal(source.snapshot(), undefined);
+  model.cancel();
+});

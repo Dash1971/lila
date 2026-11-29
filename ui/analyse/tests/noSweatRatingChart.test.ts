@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { attributesModule, classModule, init } from 'snabbdom';
 
+import { chartShareText, nameColor, nestedWidths } from 'lib/nosweat/ratingChartLayout';
 import { hl } from 'lib/view';
 
 import type { Candidate } from '../src/noSweatCore';
@@ -164,11 +165,18 @@ test('compact chart keeps every series and shared quality colors, without invent
     const color = options.color!(uci);
     const series = chart.root.querySelector(`.nosweat-rating-series[data-move="${uci}"]`)!;
     assert.equal(series.querySelector('.nosweat-rating-line')!.getAttribute('stroke'), color);
-    const fill = series.querySelector('.nosweat-rating-area')!.getAttribute('fill')!;
+    const fill = chart.root
+      .querySelector(`.nosweat-rating-area[data-area-move="${uci}"]`)!
+      .getAttribute('fill')!;
     const gradient = chart.root.querySelector(`[id="${fill.slice(5, -1)}"]`)!;
     assert.equal(gradient.querySelector('stop')!.getAttribute('stop-color'), color);
     assert.equal(series.querySelector('circle')!.getAttribute('fill'), color);
-    assert.ok(chart.root.querySelector(`button[data-move="${uci}"]`)!.getAttribute('style')!.includes(color));
+    assert.ok(
+      chart.root
+        .querySelector(`button[data-move="${uci}"]`)!
+        .getAttribute('style')!
+        .includes(nameColor(color, '#1b2929')),
+    );
   }
   values.set(2600, [move('g1f3', 0.65), ...primary]);
   chart.render(values, options);
@@ -209,7 +217,7 @@ test('hover and keyboard focus explain one rating without playing, with fresh na
   assert.equal(tooltip.querySelector('strong')!.textContent, 'Maia 600');
   assert.deepEqual(
     [...tooltip.querySelectorAll('.nosweat-rating-tooltip-row')].map(row => row.textContent),
-    ['e435.0%', 'd425.0%'],
+    ['e435%', 'd425%'],
   );
   assert.ok(point.getAttribute('aria-label')!.includes('Good move'));
   assert.equal(oldSelections.length + oldPreviews.length, 0);
@@ -222,7 +230,7 @@ test('hover and keyboard focus explain one rating without playing, with fresh na
   );
   assert.equal(chart.root.querySelector('button[data-move="e2e4"]'), legend);
   assert.equal(chart.root.querySelector('.nosweat-rating-series[data-move="e2e4"] a'), point);
-  assert.ok(tooltip.textContent.includes('19.0%'));
+  assert.ok(tooltip.textContent.includes('19%'));
   legend.click();
   point.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
   assert.deepEqual(newSelections, [600]);
@@ -279,7 +287,7 @@ test('shared tooltip follows rating columns with raw probabilities and no invent
   assert.equal(tooltip.querySelector('strong')!.textContent, 'Maia 1600');
   assert.deepEqual(
     [...tooltip.querySelectorAll('.nosweat-rating-tooltip-row')].map(row => row.textContent),
-    ['e425.0%', 'd410.0%', 'g30.0%'],
+    ['e425%', 'd410%', 'g3<0.1%'],
   );
   svg.dispatchEvent(new window.MouseEvent('mousemove', { clientX: 52, clientY: 40 }));
   assert.equal(tooltip.hidden, true, 'an unfinished 700 sample must not be displayed as zero');
@@ -357,9 +365,9 @@ test('one keyboard entry explores series and available ratings without triggerin
   assert.equal(document.activeElement, beforeBrowserShortcut);
 });
 
-test('Lab may explicitly render eight candidates while selected-rating shares and peaks avoid collisions', t => {
+test('selected-rating shares, peak labels and hover remain available with Maia line emphasis', t => {
   const chart = mount(t);
-  const moves = Array.from({ length: 8 }, (_, i) => 'move' + i);
+  const moves = Array.from({ length: 6 }, (_, i) => 'move' + i);
   const values = new Map(
     ratingSamples.map((r, i) => [
       r,
@@ -367,12 +375,12 @@ test('Lab may explicitly render eight candidates while selected-rating shares an
     ]),
   );
   chart.render(values, { moves, width: 640, height: 300, selectedRating: 1600 });
-  assert.equal(chart.root.querySelectorAll('.nosweat-rating-series').length, 8);
-  assert.equal(chart.root.querySelectorAll('.nosweat-rating-endpoint').length, 8);
+  assert.equal(chart.root.querySelectorAll('.nosweat-rating-series').length, 6);
+  assert.equal(chart.root.querySelectorAll('.nosweat-rating-endpoint').length, 6);
   assert.ok(chart.root.querySelector('.nosweat-rating-peak'));
   assert.ok(chart.root.querySelector('.nosweat-rating-share'));
   const points = chart.root.querySelectorAll('.nosweat-rating-point circle[opacity="1"]');
-  assert.equal(points.length, 8, 'only the chosen rating has visible markers');
+  assert.equal(points.length, 6, 'only the chosen rating has visible markers');
   const first = chart.root.querySelector<SVGElement>('.nosweat-rating-series a')!;
   first.dispatchEvent(new window.FocusEvent('focus'));
   assert.ok(chart.root.querySelector('.nosweat-rating-highlight use'));
@@ -383,4 +391,53 @@ test('Lab may explicitly render eight candidates while selected-rating shares an
   );
   first.dispatchEvent(new window.FocusEvent('blur'));
   assert.equal(chart.root.querySelector('.nosweat-rating-highlight use'), null);
+});
+
+test('chart shares match Maia precision at rounding boundaries without false zeroes', () => {
+  for (const [p, text] of [
+    [0, '<0.1%'],
+    [0.00049, '<0.1%'],
+    [0.0005, '0.1%'],
+    [0.08, '8.0%'],
+    [0.09949, '9.9%'],
+    [0.0995, '10%'],
+    [0.123, '12%'],
+    [1, '100%'],
+  ] as const)
+    assert.equal(chartShareText(p), text);
+  assert.equal(chartShareText(0.08, 'de-DE'), '8,0 %');
+  assert.equal(chartShareText(0.0001, 'fr-FR'), '<0,1 %');
+});
+
+test('Maia contrast lightens names, preserving line colors and probability-ranked emphasis', t => {
+  // Frozen upstream nameColor examples on the native moss panel.
+  assert.equal(nameColor('#238b45', '#1b2929'), '#4fa564');
+  assert.equal(nameColor('#cb181d', '#1b2929'), '#f5665a');
+  assert.equal(nameColor('#ffffcc', '#1b2929'), '#ffffcc');
+  const chart = mount(t);
+  const moves = ['a', 'b', 'c', 'd', 'e', 'f'];
+  const data = new Map(ratingSamples.map(r => [r, moves.map((uci, i) => move(uci, (6 - i) / 30))]));
+  chart.render(data, { moves, stockfish: ['f'], selectedRating: 1600, color: () => '#238b45' });
+  const series = [...chart.root.querySelectorAll('.nosweat-rating-series')];
+  for (const area of chart.root.querySelectorAll('.nosweat-rating-area'))
+    assert.ok(
+      area.compareDocumentPosition(series[0]) & window.Node.DOCUMENT_POSITION_FOLLOWING,
+      'all fills precede all lines',
+    );
+  assert.deepEqual(
+    series.map(g => Number(g.querySelector('.nosweat-rating-line')!.getAttribute('stroke-width'))),
+    nestedWidths,
+  );
+  assert.ok(series.every(g => g.querySelector('.nosweat-rating-line')!.getAttribute('opacity') === '1'));
+  assert.ok(series.every(g => g.querySelector('.nosweat-rating-line')!.getAttribute('stroke') === '#238b45'));
+  assert.ok(
+    [...chart.root.querySelectorAll('linearGradient stop:first-child')].every(
+      s => s.getAttribute('stop-opacity') === '0.2',
+    ),
+  );
+  assert.ok(
+    [...chart.root.querySelectorAll('.nosweat-rating-endpoint')].every(
+      l => l.getAttribute('fill') === '#4fa564',
+    ),
+  );
 });

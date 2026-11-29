@@ -1,12 +1,16 @@
+import { parseUci } from 'chessops/util';
+
 import { candidateWhiteCp, stockfishWinrate } from './candidateQuality';
-import { legalUcis, position, type Candidate } from './core';
-import { ratingSamples } from './ratingChart';
+import { legalUcis, position, standardUci, type Candidate } from './core';
+import { chartMoves, ratingSamples } from './ratingChart';
 import { ratingChartQualities, type RatingChartQuality } from './ratingChartQuality';
 
 export interface LabScore {
   score: EvalScore;
   depth: number;
 }
+export type LabMoveCount = 'auto' | 6 | 8;
+
 export interface MaiaLabSnapshot {
   key: string;
   fen: string;
@@ -14,6 +18,7 @@ export interface MaiaLabSnapshot {
   model: string;
   history: boolean;
   rating: number;
+  puzzleSolution?: Uci;
   byRating: Map<number, Candidate[]>;
   scores: Map<string, LabScore>;
   busy: boolean;
@@ -54,20 +59,37 @@ export function labMoveValue(score: EvalScore, white: boolean): number {
       : cp + Math.abs(score.mate) / 1000;
 }
 
-// Actual best roots precede the policy leaders, so the engine's answer cannot
-// disappear when a rare but important candidate is outside Maia's top moves.
-export function labMoves(data: MaiaLabSnapshot, rating: number, count: number): string[] {
+// Automatic matches the compact chart; optional six/eight views keep rare strong answers.
+export function labMoves(data: MaiaLabSnapshot, count: LabMoveCount = 'auto'): string[] {
   const legal = new Set(legalUcis(data.fen));
   const scores = labScores(data);
   const white = position(data.fen).turn === 'white';
-  const cp = (uci: string) => labMoveValue(scores.get(uci)!, white);
-  const best = [...scores.keys()].sort((a, b) => cp(b) - cp(a) || a.localeCompare(b));
-  const union = new Set<string>([
-    ...best.slice(0, 3),
-    ...(data.byRating.get(rating) ?? []).map(c => c.uci),
-    ...ratingSamples.flatMap(r => data.byRating.get(r)?.[0]?.uci ?? []),
-  ]);
-  return [...union].filter(uci => legal.has(uci)).slice(0, count);
+  const best = [...scores.keys()].sort(
+    (a, b) => labMoveValue(scores.get(b)!, white) - labMoveValue(scores.get(a)!, white) || a.localeCompare(b),
+  );
+  const qualities = labQualities(data);
+  const policy = new Map(
+    [...data.byRating].map(([rating, moves]) => [rating, moves.filter(m => legal.has(m.uci))]),
+  );
+  const isBlunder = (uci: string) => qualities.get(uci)?.quality === 'blunder';
+  if (count === 'auto') return chartMoves(policy, [], best, isBlunder);
+  const peak = new Map<string, number>();
+  for (const rating of ratingSamples)
+    for (const { uci, probability: p } of policy.get(rating) ?? [])
+      if (Number.isFinite(p) && p >= 0 && p <= 1) peak.set(uci, Math.max(peak.get(uci) ?? 0, p));
+  const ranked = [...peak.keys()].sort((a, b) => peak.get(b)! - peak.get(a)! || a.localeCompare(b));
+  const moves = new Set(best.slice(0, 3));
+  const parsed = data.puzzleSolution && parseUci(data.puzzleSolution);
+  const solution = parsed && standardUci(position(data.fen), parsed);
+  if (solution && legal.has(solution)) moves.add(solution);
+  // Keep one genuinely tempting blunder even when strong alternatives take the first slots.
+  const tempting = ranked.find(uci => peak.get(uci)! >= 0.05 && isBlunder(uci));
+  if (tempting) moves.add(tempting);
+  for (const uci of ranked) {
+    if (moves.size >= count) break;
+    moves.add(uci);
+  }
+  return [...moves].slice(0, count);
 }
 
 // Adapted from CSSLab/maia-platform-frontend (GPL-3.0), 15cef70619bbd7d70c5b0575af3bcf907aeed62c:

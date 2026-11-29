@@ -209,6 +209,8 @@ export class PuzzleMaia {
               model: 'Maia-3 ' + this.preferences().model.toUpperCase(),
               history: this.preferences().history,
               rating: this.preferences().selfElo,
+              // Reuse the native solution marker only on this reviewed position's continuation.
+              puzzleSolution: ctrl.node.children?.find(n => n.puzzle === 'good' || n.puzzle === 'win')?.uci,
               byRating: this.engine.byRating,
               scores: this.labScores,
               busy: this.engine.byRating.size < 21,

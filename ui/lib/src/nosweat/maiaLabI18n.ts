@@ -9,6 +9,7 @@ export const labEnglish = {
   LabMoveMap: 'Move map',
   LabMoveCount: '%s moves',
   LabShow: 'Show candidates',
+  LabAutomatic: 'Automatic',
   LabProbability: 'Maia probability',
   LabEvaluation: 'Stockfish evaluation',
   LabWinrate: 'Empirical Stockfish win rate (side to move)',

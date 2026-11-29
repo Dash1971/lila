@@ -1254,6 +1254,7 @@ Leer lassen, um Partien von der normalen Ausgangsstellung aus zu starten.</strin
     <string name="muteLabMoveMap">Zugübersicht</string>
     <string name="muteLabMoveCount">%s Züge</string>
     <string name="muteLabShow">Kandidaten anzeigen</string>
+    <string name="muteLabAutomatic">Automatisch</string>
     <string name="muteLabProbability">Maia-Wahrscheinlichkeit</string>
     <string name="muteLabEvaluation">Stockfish-Bewertung</string>
     <string name="muteLabWinrate">Empirische Stockfish-Gewinnrate (Zugseite)</string>
