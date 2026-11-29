@@ -1212,6 +1212,7 @@ FEN 포지션을 생성하기 위해 %s를 사용할 수 있습니다.
     <string name="muteLabMoveMap">수 지도</string>
     <string name="muteLabMoveCount">수 %s개</string>
     <string name="muteLabShow">후보 수 표시</string>
+    <string name="muteLabAutomatic">자동</string>
     <string name="muteLabProbability">Maia 선택 확률</string>
     <string name="muteLabEvaluation">Stockfish 평가</string>
     <string name="muteLabWinrate">경험적 Stockfish 승률 (둘 차례인 쪽)</string>

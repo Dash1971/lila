@@ -1209,6 +1209,7 @@
     <string name="muteLabMoveMap">指し手マップ</string>
     <string name="muteLabMoveCount">%s手</string>
     <string name="muteLabShow">候補手を表示</string>
+    <string name="muteLabAutomatic">自動</string>
     <string name="muteLabProbability">Maiaの選択確率</string>
     <string name="muteLabEvaluation">Stockfish評価値</string>
     <string name="muteLabWinrate">経験的なStockfish勝率（手番側）</string>

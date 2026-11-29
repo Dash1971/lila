@@ -1253,6 +1253,7 @@ Laissez vide pour commencer les parties à partir de la position initiale normal
     <string name="muteLabMoveMap">Carte des coups</string>
     <string name="muteLabMoveCount">%s coups</string>
     <string name="muteLabShow">Afficher les candidats</string>
+    <string name="muteLabAutomatic">Automatique</string>
     <string name="muteLabProbability">Probabilité Maia</string>
     <string name="muteLabEvaluation">Évaluation Stockfish</string>
     <string name="muteLabWinrate">Taux de victoire empirique Stockfish (camp au trait)</string>

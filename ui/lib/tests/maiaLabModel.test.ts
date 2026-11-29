@@ -124,3 +124,61 @@ test('catalog formatting supports native functions, argument reordering and esca
   Object.defineProperty(globalThis, 'i18n', { configurable: true, value: old });
   assert.ok(Object.keys(labEnglish).length > 40);
 });
+
+test('optional six/eight reserve strong roots and the puzzle solution, then favor popular blunders across ratings', () => {
+  const data = fixture();
+  const best = ['c4f1', 'c4c2', 'f8d8'];
+  assert.ok(best.every(uci => legalUcis(fen).includes(uci)));
+  data.scores.set('f8d8', { depth: 18, score: { cp: -400 } });
+  const other = legalUcis(fen).filter(uci => !best.includes(uci) && uci !== 'c4e2');
+  const [solution, lowerRatingFavorite, secondBlunder] = other;
+  data.puzzleSolution = solution;
+  for (const r of ratingSamples)
+    data.byRating.set(
+      r,
+      legalUcis(fen).map(uci => ({
+        uci,
+        probability:
+          uci === 'c4e2'
+            ? 0.4
+            : uci === solution
+              ? 0.00001
+              : uci === lowerRatingFavorite
+                ? r === 600
+                  ? 0.3
+                  : 0.002
+                : uci === secondBlunder
+                  ? 0.25
+                  : 0.001,
+      })),
+    );
+  const before = JSON.stringify([...data.byRating]);
+  const six = labMoves(data, 6);
+  const eight = labMoves(data, 8);
+  assert.equal(six.length, 6);
+  assert.equal(eight.length, 8);
+  assert.equal(new Set(eight).size, 8);
+  assert.deepEqual(six, eight.slice(0, 6));
+  for (const uci of [...best, solution, 'c4e2', lowerRatingFavorite]) assert.ok(six.includes(uci), uci);
+  assert.ok(eight.includes(secondBlunder));
+  assert.ok(!six.includes(secondBlunder));
+  data.rating = 600;
+  assert.deepEqual(labMoves(data, 6), six);
+  assert.equal(JSON.stringify([...data.byRating]), before, 'raw policies are unchanged');
+  data.puzzleSolution = 'a1a2';
+  assert.ok(!labMoves(data, 8).includes('a1a2'));
+});
+
+test('optional candidates normalize native castling and keep legal underpromotions', () => {
+  const data = fixture();
+  data.fen = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+  data.scores.clear();
+  data.byRating.clear();
+  data.puzzleSolution = 'e1h1';
+  assert.deepEqual(labMoves(data, 6), ['e1g1']);
+  data.fen = '7k/8/8/8/8/K7/1p6/8 b - - 0 1';
+  data.puzzleSolution = 'b2b1n';
+  assert.deepEqual(labMoves(data, 8), ['b2b1n']);
+  data.fen = '7k/6Q1/5K2/8/8/8/8/8 b - - 0 1';
+  assert.deepEqual(labMoves(data, 8), []);
+});

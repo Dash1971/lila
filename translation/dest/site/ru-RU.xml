@@ -1335,6 +1335,7 @@
     <string name="muteLabMoveMap">Карта ходов</string>
     <string name="muteLabMoveCount">%s ходов</string>
     <string name="muteLabShow">Показать кандидатов</string>
+    <string name="muteLabAutomatic">Автоматически</string>
     <string name="muteLabProbability">Вероятность Maia</string>
     <string name="muteLabEvaluation">Оценка Stockfish</string>
     <string name="muteLabWinrate">Эмпирическая вероятность победы Stockfish (сторона хода)</string>

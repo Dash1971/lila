@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { mock, test } from 'node:test';
 
 import { legalUcis } from '../src/nosweat/core';
@@ -85,7 +86,11 @@ test('shared dialog updates live data, selected rating/move, map, mini-board and
     explore: uci => explored.push(uci),
   });
   await lab.open();
-  assert.equal(document.querySelector('[data-lab-count]'), null, 'candidate count is automatic');
+  assert.equal(
+    document.querySelector<HTMLSelectElement>('[data-lab-count]')!.value,
+    'auto',
+    'Automatic is the default',
+  );
   assert.equal(started, 1);
   assert.equal(boardConfig.orientation, 'black');
   assert.equal(document.body.classList.contains('is2d'), false);
@@ -186,4 +191,100 @@ test('description links inspect strong legal moves omitted from the automatic ch
     'inspection does not add candidates',
   );
   lab.close();
+});
+
+test('Lab starts in Automatic, offers optional six/eight, and returns to Automatic on reopening', async () => {
+  const snapshot = data();
+  const policy = snapshot.byRating.get(2600)!;
+  snapshot.byRating.set(2600, [
+    ...policy,
+    ...legalUcis(snapshot.fen)
+      .filter(uci => !policy.some(p => p.uci === uci))
+      .map(uci => ({ uci, probability: 0.001 })),
+  ]);
+  const lab = new MaiaLab({
+    snapshot: () => snapshot,
+    start: () => {},
+    stop: () => {},
+    hover: () => {},
+    explore: () => {},
+  });
+  await lab.open();
+  const select = document.querySelector<HTMLSelectElement>('[data-lab-count]')!;
+  const rows = () => document.querySelectorAll('tbody [data-lab-move]').length;
+  assert.equal(select.value, 'auto');
+  assert.equal(rows(), 2);
+  for (const count of [6, 8]) {
+    select.value = String(count);
+    select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    assert.equal(rows(), count);
+    assert.equal(document.querySelectorAll('.nosweat-rating-series').length, count);
+  }
+  select.value = 'auto';
+  select.dispatchEvent(new window.Event('change', { bubbles: true }));
+  assert.equal(rows(), 2);
+  select.value = '8';
+  select.dispatchEvent(new window.Event('change', { bubbles: true }));
+  lab.close();
+  await lab.open();
+  assert.equal(document.querySelector<HTMLSelectElement>('[data-lab-count]')!.value, 'auto');
+  assert.equal(rows(), 2);
+  lab.close();
+});
+
+test('Automatic and optional move counts render from native catalogs in all ten locales', async () => {
+  const original = globalThis.i18n;
+  const source = readFileSync(new URL('../../../translation/source/site.xml', import.meta.url), 'utf8');
+  try {
+    for (const locale of [
+      'en-US',
+      'de-DE',
+      'es-ES',
+      'fr-FR',
+      'hi-IN',
+      'ja-JP',
+      'ko-KR',
+      'pt-BR',
+      'ru-RU',
+      'zh-CN',
+    ]) {
+      const xml = readFileSync(
+        new URL(`../../../translation/dest/site/${locale}.xml`, import.meta.url),
+        'utf8',
+      );
+      const value = (key: string) => {
+        const pattern = new RegExp(`<string name="mute${key}">([^<]+)</string>`);
+        const text = xml.match(pattern)?.[1] ?? source.match(pattern)?.[1];
+        assert.ok(text, `${locale}: ${key}`);
+        return text;
+      };
+      assert.ok(xml.includes('name="muteLabAutomatic"'), locale);
+      (globalThis as any).i18n = {
+        site: Object.fromEntries(
+          ['LabAutomatic', 'LabShow', 'LabMoveCount'].map(key => ['mute' + key, value(key)]),
+        ),
+      };
+      const lab = new MaiaLab({
+        snapshot: () => data(),
+        start: () => {},
+        stop: () => {},
+        hover: () => {},
+        explore: () => {},
+      });
+      await lab.open();
+      const select = document.querySelector<HTMLSelectElement>('[data-lab-count]')!;
+      assert.equal(select.getAttribute('aria-label'), value('LabShow'));
+      assert.deepEqual(
+        [...select.options].map(o => o.textContent),
+        [
+          value('LabAutomatic'),
+          value('LabMoveCount').replace('%s', '6'),
+          value('LabMoveCount').replace('%s', '8'),
+        ],
+      );
+      lab.close();
+    }
+  } finally {
+    (globalThis as any).i18n = original;
+  }
 });

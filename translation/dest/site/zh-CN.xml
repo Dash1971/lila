@@ -1212,6 +1212,7 @@
     <string name="muteLabMoveMap">着法分布图</string>
     <string name="muteLabMoveCount">%s 个着法</string>
     <string name="muteLabShow">显示候选着法</string>
+    <string name="muteLabAutomatic">自动</string>
     <string name="muteLabProbability">Maia 选择概率</string>
     <string name="muteLabEvaluation">Stockfish 评估</string>
     <string name="muteLabWinrate">Stockfish 经验胜率（行棋方）</string>
