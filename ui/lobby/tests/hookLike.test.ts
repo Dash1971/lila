@@ -8,11 +8,12 @@ mock.module('lib/pubsub', {
 });
 mock.module('lib/socket', { namedExports: { wsConnect: () => ({ send() {} }), wsPingInterval: () => 1000 } });
 mock.module('lib/xhr', {
-  namedExports: { url: (path: string) => path, text: (path: string) => posts.push(path) },
+  namedExports: { url: (path: string) => path, json: (path: string) => { posts.push(path); return Promise.resolve({}); } },
 });
 mock.module('../src/main.ts', {
   defaultExport: () => ({
     matchMaia: (opts: unknown) => matches.push(opts),
+    onHookCreate() {},
     setupCtrl: { makeSetupStore: () => () => ({ ratingMin: 0, ratingMax: 3000 }) },
     setTab() {},
   }),

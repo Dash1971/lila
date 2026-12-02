@@ -963,7 +963,7 @@ final class NoSweatService(env: Env, ws: StandaloneWSClient)(using ec: Executor)
         409,
         "Game position changed"
       )
-      _ <- env.bot.player.apply(p, uci, Some(false))(using Me(bot.get))
+      _ <- env.bot.player.apply(p, uci, Some(false))(using Me(bot.get))(using lila.core.round.ApiMove.bot)
       _ <- records.update.one(
         bid(id),
         set(

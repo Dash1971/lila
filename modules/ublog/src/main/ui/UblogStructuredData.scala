@@ -7,9 +7,9 @@ import scalalib.StringUtils.escapeHtmlRaw
 import lila.common.Json.given
 import lila.core.config.NetConfig
 import lila.ui.{ Helpers, OpenGraph }
-import lila.ui.ScalatagsTemplate.{ *, given }
+import lila.ui.ScalatagsTemplate.*
 
-final class UblogStructuredData(helpers: Helpers, net: NetConfig):
+final class UblogStructuredData(helpers: Helpers, net: NetConfig, untrustedFrag: JsObject => Frag):
   import helpers.*
 
   private given Writes[Instant] = Writes: d =>
@@ -37,7 +37,7 @@ final class UblogStructuredData(helpers: Helpers, net: NetConfig):
               .getOrElse(authorJson(user)),
             "publisher" -> lila.ui.bits.organizationJson(net)
           )
-        st.script(tpe := "application/ld+json")(lila.common.String.html.safeJsonValue(json))
+        untrustedFrag(json)
 
   private def authorJson(user: User) =
     Json

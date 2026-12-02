@@ -10,7 +10,6 @@ export type GameMode = 'casual' | 'rated';
 
 export interface Hook {
   id: string;
-  sri: string;
   clock: string;
   t: number; // time
   s: number; // speed
@@ -51,7 +50,7 @@ export interface LobbyOpts {
   hasUnreadLichessMessage: boolean;
   playban: boolean;
   showRatings: boolean;
-  data: LobbyData;
+  data: LobbyData & LobbyHooksData;
   bots?: boolean;
   noSweat?: boolean;
 }
@@ -61,8 +60,11 @@ export interface LobbyMe {
   username: string;
 }
 
-export interface LobbyData {
+export interface LobbyHooksData {
   hooks: Hook[];
+}
+
+export interface LobbyData {
   seeks: Seek[];
   me?: LobbyMe;
   nbNowPlaying: number;

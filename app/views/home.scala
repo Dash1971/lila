@@ -36,7 +36,7 @@ private def upstreamHome(homepage: Homepage)(using ctx: Context) =
     ):
       given Option[UserWithPerfs] = homepage.me
       val donateLink = lobby.donateLink
-      val swagLink = lobby.swagLink
+      val swagLink = lila.recap.Recap.promotedYear.fold(lobby.swagLink)(lobby.recapLink)
       main(
         cls := List(
           "lobby" -> true,

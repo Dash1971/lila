@@ -347,10 +347,7 @@ final class User(
     modZoneOrRedirect(username)
   }
 
-  protected[controllers] def modZoneOrRedirect(username: UserStr)(using
-      ctx: Context,
-      me: Me
-  ): Fu[Result] =
+  protected[controllers] def modZoneOrRedirect(username: UserStr)(using ctx: Context, me: Me): Fu[Result] =
     if HTTPRequest.isEventSource(ctx.req) then renderModZone(username)
     else modC.redirect(username)
 

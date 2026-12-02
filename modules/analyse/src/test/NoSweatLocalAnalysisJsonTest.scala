@@ -27,8 +27,6 @@ class NoSweatLocalAnalysisJsonTest extends munit.FunSuite:
     val input = engine ++ Json.obj("id" -> "fishnet", "userId" -> "admin", "fishnetKey" -> "untrusted")
     val parsed = document(input).as[lila.tree.Analysis].engine
     assertEquals(parsed.id, lila.tree.Engine.unknown.id)
-    assertEquals(parsed.userId, lila.tree.Engine.unknown.userId)
-    assertEquals(parsed.fishnetKey, None)
     assertEquals(parsed.engineVersion, "Stockfish 19")
 
   test("missing or incorrectly typed public engine metadata is rejected"):

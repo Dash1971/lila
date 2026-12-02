@@ -8,8 +8,8 @@ import { storage } from 'lib/storage';
 import { mainlineNodeList, structuredCloneLite } from 'lib/tree/ops';
 import type { ClientEval, Glyph, TreeNodeLite, TreePath } from 'lib/tree/types';
 
-import type AnalyseCtrl from '../ctrl';
-import type { AnalysisUpdate, AnalysisEngineInfo, AnalysisMeta, Division } from '../interfaces';
+import AnalyseCtrl from '../ctrl';
+import type { AnalysisUpdate, AnalysisMeta, Division } from '../interfaces';
 import { mainlineKey } from '../noSweatBrilliants';
 import { ClassifierClient } from '../noSweatClassifierClient';
 import { ReviewFish } from '../noSweatFish';
@@ -23,7 +23,6 @@ export interface ServerAnalysisDocument {
   infos: { ply: Ply; eval: ServerEvalScore & { best?: Uci }; variation: San[] }[];
   startPly: Ply;
   date: Date;
-  engine: AnalysisEngineInfo;
 }
 
 type ServerEvalScore = EvalScore & { mateGiven?: boolean };
@@ -233,12 +232,19 @@ export class LocalAnalysisEngine {
       })),
       startPly: this.nodes[0].ply,
       date: new Date(),
-      engine,
+    };
+    const withServerEngine = {
+      ...serverDocument,
+      engine: {
+        ...engine,
+        engineVersion: engine.version,
+        id: String(this.ctrl.ceval.engines.active()!.id),
+      },
     };
     const rsp = await fetch('/analysis/review', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ analysis: serverDocument, division }),
+      body: JSON.stringify({ analysis: withServerEngine, division }),
     });
     if (!rsp.ok) throw new Error(`${rsp.status} ${rsp.statusText}`);
 

@@ -147,10 +147,15 @@ object bits:
 
   def structuredData(tpe: String)(json: JsObject) =
     // Escape HTML's tag opener in serialized JSON, preserving valid JSON and its original values.
-    val js = Json
-      .stringify(Json.obj("@context" -> "https://schema.org", "@type" -> tpe) ++ json)
-      .replace("<", "\\u003c")
+    val js = Json.stringify(structuredDataJson(tpe)(json)).replace("<", "\\u003c")
     script(st.tpe := "application/ld+json")(raw(js))
+
+  // Only call with constant or otherwise trusted values.
+  def structuredDataTrusted(tpe: String)(json: JsObject) =
+    script(st.tpe := "application/ld+json")(raw(Json.stringify(structuredDataJson(tpe)(json))))
+
+  def structuredDataJson(tpe: String)(json: JsObject): JsObject =
+    Json.obj("@context" -> "https://schema.org", "@type" -> tpe) ++ json
 
   def organizationJson(net: NetConfig) = net.domain.isLichessProd.option:
     Json.obj(
