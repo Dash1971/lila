@@ -102,5 +102,6 @@ export const clockToSpeed = (initial: Seconds, increment: Seconds): Exclude<Spee
           : 'classical';
 };
 
-// Match native GameId validation, including existing mixed-case IDs.
-export const idRegex: RegExp = /^[A-Za-z0-9_-]{8}$/;
+/* oxlint-disable */
+export const idRegex: RegExp = /^[a-z0-9]{8}$/i;
+/* oxlint-enable */
