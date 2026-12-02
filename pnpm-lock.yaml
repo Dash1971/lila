@@ -169,7 +169,6 @@ overrides:
   js-yaml: 4.3.2
   source-map-js: 1.2.2
   uuid: 11.1.1
-  minimatch@>=7.0.0 <11.0.1: 11.0.1
 
 patchedDependencies:
   '@toast-ui/editor@3.2.2': 032317c58442c0c3f395eb9f68a98ee738deaad3dc9c4591a92bc37bfeb0780b

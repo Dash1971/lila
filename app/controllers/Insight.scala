@@ -1,5 +1,5 @@
 package controllers
-import play.api.libs.json.Json
+import play.api.libs.json.{ JsValue, Json }
 import play.api.mvc.*
 
 import lila.app.{ *, given }
@@ -73,7 +73,7 @@ final class Insight(env: Env) extends LilaController(env):
     OpenOrScopedBody(parse.json)(): ctx ?=>
       AccessibleApi(username)(processQuestion(_, ctx.body))
 
-  private def processQuestion(user: lila.user.User, body: Request[JsValue])(using Translate) =
+  private def processQuestion(user: lila.user.User, body: Request[JsValue])(using Translate, Option[Me]) =
     if !lila.insight.JsonQuestion.isValid(body.body)
     then BadRequest.toFuccess
     else
@@ -85,15 +85,17 @@ final class Insight(env: Env) extends LilaController(env):
             if env.noSweat.enabled && !NoSweatInsights.accepts(raw) then
               fuccess(JsonBadRequest(lila.core.i18n.I18nKey.unchecked("muteNotYetSupported").txt()))
             else
-              raw.question.filter(_.canAsk).fold(BadRequest.toFuccess): q =>
-                env.insight.api
-                  .ask(q, user)
-                  .flatMap(
-                    lila.insight.InsightChart.fromAnswer(env.user.lightUser, focused = env.noSweat.enabled)
-                  )
-                  .map(chart => if env.noSweat.enabled then NoSweatInsights.chart(chart) else chart)
-                  .map(env.insight.jsonView.chartWrites.writes)
-                  .map(Ok(_))
+              raw.question
+                .filter(_.canAsk)
+                .fold(BadRequest.toFuccess): q =>
+                  env.insight.api
+                    .ask(q, user)
+                    .flatMap(
+                      lila.insight.InsightChart.fromAnswer(env.user.lightUser, focused = env.noSweat.enabled)
+                    )
+                    .map(chart => if env.noSweat.enabled then NoSweatInsights.chart(chart) else chart)
+                    .map(env.insight.jsonView.chartWrites.writes)
+                    .map(Ok(_))
         )
 
   private def Accessible(username: UserStr)(f: lila.user.User => Fu[Result])(using Context) =

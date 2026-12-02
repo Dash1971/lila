@@ -4429,6 +4429,576 @@ interface I18n {
     multipleLinesDescription: string;
     /** Must be in team %s */
     mustBeInTeam: I18nFormat;
+    /** About this permanent account ID */
+    muteAboutHandle: string;
+    /** %s powers our human-like opponents, move probabilities and expected-score predictions. */
+    muteAboutMaiaEngineCredit: I18nFormat;
+    /** %1$s and its %2$s inform our analysis interface: Moves by Rating, move-quality colors, position-description logic and inspiration for the Move map. */
+    muteAboutMaiaFrontendCredit: I18nFormat;
+    /** open-source frontend */
+    muteAboutMaiaFrontendSource: string;
+    /** About this public Nostr key */
+    muteAboutNpub: string;
+    /** Advanced Maia settings */
+    muteAdvancedMaia: string;
+    /** Advanced Stockfish settings */
+    muteAdvancedStockfish: string;
+    /** Computer analysis */
+    muteAnalysisEngines: string;
+    /** As humans join, bots step aside. Once the number of active humans reaches %s, bots receive no new pairings. Games already underway finish normally. */
+    muteArenaBotNoticeFill: I18nFormat;
+    /** Bots rated %1$s–%2$s fill empty seats until the active participant count reaches %3$s. */
+    muteArenaBotNoticeIntro: I18nFormat;
+    /** Maia bots fill empty seats */
+    muteArenaBotNoticeTitle: string;
+    /** Maia bots fill empty places as people join and leave. */
+    muteArenaBotsHelp: string;
+    /** Waiting for background games to finish. */
+    muteArenaDraining: string;
+    /** Bots rated %1$s–%2$s fill places up to %3$s active participants. Humans can join without a participant limit; games already underway finish normally. */
+    muteArenaHelp: I18nFormat;
+    /** Only human players can join this Arena. */
+    muteArenaHumanOnly: string;
+    /** Bot settings, time control and rated mode cannot change after the Arena is prepared or started. */
+    muteArenaLocked: string;
+    /** Maximum */
+    muteArenaMaximum: string;
+    /** Minimum */
+    muteArenaMinimum: string;
+    /** Prepare Arena bots */
+    muteArenaPrepare: string;
+    /** Prepare Arena */
+    muteArenaPrepareHuman: string;
+    /** The minimum bot rating must not exceed the maximum. */
+    muteArenaRangeInvalid: string;
+    /** Uses each bot’s current rating for this Arena’s time control. */
+    muteArenaRatingHelp: string;
+    /** Bot rating range */
+    muteArenaRatingRange: string;
+    /** The Arena is prepared. Play begins at the scheduled start time. */
+    muteArenaReady: string;
+    /** Refresh */
+    muteArenaRefresh: string;
+    /** Use standard chess and the normal starting position. Team battles and prizes are unavailable. */
+    muteArenaSettings: string;
+    /** Active participant target */
+    muteArenaTarget: string;
+    /** Bots fill up to this total (1–20). More humans can always join. */
+    muteArenaTargetHelp: string;
+    /** The Arena could not be prepared. Another event may be active, or too few eligible bots are available. */
+    muteArenaUnavailable: string;
+    /** This account is unavailable. */
+    muteAuthAccountUnavailable: string;
+    /** Add to your authenticator */
+    muteAuthAddApp: string;
+    /** Already use Nostr? */
+    muteAuthAlreadyNostr: string;
+    /** Save a copy of this key so you can return on another device. A password manager is a good place for it; anyone with the key can use this identity. */
+    muteAuthBackupHelp: string;
+    /** Copy it to your password manager or download a private .txt copy. */
+    muteAuthBackupOptions: string;
+    /** Back up your saved key */
+    muteAuthBackupSaved: string;
+    /** Enter a valid nsec secret key */
+    muteAuthBadKey: string;
+    /** Use a name of 3–20 characters starting with a letter. Use letters A–Z, digits, underscores or hyphens. */
+    muteAuthBadName: string;
+    /** Changing this setting requires a fresh signature from your account’s Nostr key and signs out your other sessions. */
+    muteAuthChangeHelp: string;
+    /** Clearing site data, a new browser or profile, or another device needs your original key or signer. Private browsing may remove the key when you close it. Browser storage is not a backup. */
+    muteAuthClearingData: string;
+    /** Each code works once, together with your Nostr key. Store them somewhere safe outside this browser. You cannot view them again. */
+    muteAuthCodesHelp: string;
+    /** I saved my recovery codes */
+    muteAuthCodesSaved: string;
+    /** Create a key first */
+    muteAuthCreateFirst: string;
+    /** Your browser will manage storage automatically. A backup lets you restore the same identity. */
+    muteAuthDenied: string;
+    /** Use a different key */
+    muteAuthDifferentKey: string;
+    /** Two-factor authentication is disabled. */
+    muteAuthDisabled: string;
+    /** Backup download requested. Keep the file somewhere private. */
+    muteAuthDownloaded: string;
+    /** Enter your authenticator or recovery code. */
+    muteAuthEnterCode: string;
+    /** Nostr is your first factor. An authenticator app adds a six-digit code when you sign in. A NIP-07 browser signer is recommended. */
+    muteAuthFactorHelp: string;
+    /** Authenticator or recovery code */
+    muteAuthFactorToken: string;
+    /** Could not complete the request. Please try again. */
+    muteAuthFailure: string;
+    /** Your browser agreed to keep site data. Keep a backup for clearing data or changing devices. */
+    muteAuthGranted: string;
+    /** Invalid or already used authentication code. */
+    muteAuthInvalidCode: string;
+    /** Keeping access to your key */
+    muteAuthKeepAccess: string;
+    /** Enter the setup key manually in your authenticator. */
+    muteAuthManual: string;
+    /** Enable your Nostr browser signer, then try again. */
+    muteAuthNeedSigner: string;
+    /** Your new Nostr secret key */
+    muteAuthNewSecret: string;
+    /** No key is saved in this browser. Use your signer or import your key. */
+    muteAuthNoKey: string;
+    /** One more step */
+    muteAuthOneMore: string;
+    /** For a password manager, add an entry for mutechess.org and paste the copied nsec into its password field or secure note. In Apple Passwords, save it as the password; iCloud Keychain can sync the entry when enabled. Copy that same key back here to restore access. */
+    muteAuthPasswordManager: string;
+    /** The .txt download contains your key as plain text. Keep it somewhere private. */
+    muteAuthPlaintext: string;
+    /** Too many attempts from this network. Please try again later. */
+    muteAuthPleaseWait: string;
+    /** Your secret key stays in your browser. Signing in does not post anything to Nostr. */
+    muteAuthPrivacy: string;
+    /** Authenticator setup QR code */
+    muteAuthQrLabel: string;
+    /** Security settings changed. Reload this page. */
+    muteAuthReload: string;
+    /** This browser remembers your key between visits, as long as its site data is kept. Keep a separate backup. */
+    muteAuthRememberHelp: string;
+    /** Saved key removed from this browser. */
+    muteAuthRemoved: string;
+    /** Ask browser to keep site data */
+    muteAuthRequestStorage: string;
+    /** Save your recovery codes */
+    muteAuthSaveCodes: string;
+    /** Save these one-time recovery codes now. They are shown only once. Other sessions have been signed out. */
+    muteAuthSaveNow: string;
+    /** Scan this QR code or enter the setup key manually. */
+    muteAuthScanOrType: string;
+    /** Other sessions have been signed out. */
+    muteAuthSessionsClosed: string;
+    /** Set up authenticator */
+    muteAuthSetup: string;
+    /** Setup key */
+    muteAuthSetupKey: string;
+    /** Sign and disable 2FA */
+    muteAuthSignDisable: string;
+    /** Sign and enable 2FA */
+    muteAuthSignEnable: string;
+    /** Use your existing signer or install %s. Other compatible Nostr signers also work. */
+    muteAuthSignerLink: I18nFormat;
+    /** You can ask this browser to keep site data for longer. It decides whether to allow this, and you can still clear it yourself. */
+    muteAuthStorageHelp: string;
+    /** This browser cannot request longer storage. You can still copy or download a backup. */
+    muteAuthUnsupported: string;
+    /** Authenticator or unused recovery code */
+    muteAuthUnusedCode: string;
+    /** Use saved browser key */
+    muteAuthUseSaved: string;
+    /** Sign with this account’s Nostr key. */
+    muteAuthWrongSigner: string;
+    /** Balanced */
+    muteBalanced: string;
+    /** Board arrows */
+    muteBoardArrows: string;
+    /** Bot settings */
+    muteBotSettings: string;
+    /** This name is reserved. Choose another name. */
+    muteChooseDifferentName: string;
+    /** For a bug report, include the page URL and what happened. Share account or payment details only in private. */
+    muteContactDetails: string;
+    /** For private account, privacy, payment or security matters, message %s. Never send your nsec, authenticator secret, recovery codes or wallet seed. */
+    muteContactPrivate: I18nFormat;
+    /** For questions, feedback or bug reports, post in the %s. */
+    muteContactPublic: I18nFormat;
+    /** Include the page URL and what happened. Keep personal information out of public posts. */
+    muteContactReport: string;
+    /** Continue with saved key */
+    muteContinueSaved: string;
+    /** Copied */
+    muteCopied: string;
+    /** Copied npub */
+    muteCopiedNpub: string;
+    /** Profile link copied */
+    muteCopiedProfileLink: string;
+    /** Copy key */
+    muteCopyKey: string;
+    /** Could not copy the key. Use Download instead. */
+    muteCopyKeyFailed: string;
+    /** Copy public npub */
+    muteCopyNpub: string;
+    /** Could not copy the npub. You can select and copy the text instead. */
+    muteCopyNpubFailed: string;
+    /** Copy permanent profile link */
+    muteCopyProfileLink: string;
+    /** Could not copy the link. Use your browser’s Copy link action. */
+    muteCopyProfileLinkFailed: string;
+    /** Create a key and play */
+    muteCreateKey: string;
+    /** Dismiss invoice */
+    muteDonationDismiss: string;
+    /** Invoice dismissed. It can still be paid until expiry; any confirmed payment will count. */
+    muteDonationDismissed: string;
+    /** Could not dismiss this invoice. Check payment, then try again. */
+    muteDonationDismissFailed: string;
+    /** This hides the request. The wallet invoice can still be paid until it expires. */
+    muteDonationDismissHelp: string;
+    /** Payment confirmed. Thank you! */
+    muteDonationPaid: string;
+    /** Please sign in again here to create an invoice. */
+    muteDonationSignInAgain: string;
+    /** Scan to pay. Waiting for payment… */
+    muteDonationWaiting: string;
+    /** Download */
+    muteDownloadKey: string;
+    /** Engine settings */
+    muteEngineAnalysis: string;
+    /** Or paste your existing secret key */
+    muteExistingKey: string;
+    /** Fast */
+    muteFast: string;
+    /** Forget saved key */
+    muteForgetSaved: string;
+    /** Chess discussions and feedback about Mute Chess. */
+    muteForumDescription: string;
+    /** Mute Chess forum */
+    muteForumLabel: string;
+    /** This account ID is made from a shortened hexadecimal form of your public key, with an n prefix. */
+    muteHandleHelpDerived: string;
+    /** This is your unique account ID on Mute Chess. */
+    muteHandleHelpGeneric: string;
+    /** It gives your profile a permanent link. You can change your username, and people with this link will still reach your profile. */
+    muteHandleHelpLink: string;
+    /** Your permanent account ID */
+    muteHandleHelpTitle: string;
+    /** Hide key */
+    muteHideKey: string;
+    /** Human timing */
+    muteHumanTiming: string;
+    /** Imported game */
+    muteImportedGame: string;
+    /** Save key and sign in */
+    muteImportKey: string;
+    /** All selected */
+    muteInsightAllSelected: string;
+    /** Game results and ratings. Engine-analysis statistics are not yet supported. */
+    muteInsightBasicNotice: string;
+    /** Black */
+    muteInsightBlack: string;
+    /** by */
+    muteInsightBy: string;
+    /** Clear filters */
+    muteInsightClear: string;
+    /** Color */
+    muteInsightColor: string;
+    /** The side you played: White or Black. */
+    muteInsightColorHelp: string;
+    /** Results by color */
+    muteInsightColorPreset: string;
+    /** # of % selected */
+    muteInsightCountSelected: string;
+    /** Date */
+    muteInsightDate: string;
+    /** When the game was played. */
+    muteInsightDateHelp: string;
+    /** Defeat */
+    muteInsightDefeat: string;
+    /** Definitions */
+    muteInsightDefinitions: string;
+    /** Draw */
+    muteInsightDraw: string;
+    /** Filters */
+    muteInsightFilters: string;
+    /** Games */
+    muteInsightGames: string;
+    /** This combination is not supported. */
+    muteInsightInvalid: string;
+    /** Last 24 hours */
+    muteInsightLastDay: string;
+    /** Last %s days */
+    muteInsightLastDays: I18nFormat;
+    /** New games are available. */
+    muteInsightNewGames: string;
+    /** No data. Try widening or clearing the filters. */
+    muteInsightNoData: string;
+    /** No matches found */
+    muteInsightNoMatches: string;
+    /** Number of games */
+    muteInsightNumberGames: string;
+    /** Opening variation */
+    muteInsightOpening: string;
+    /** Opening family */
+    muteInsightOpeningFamily: string;
+    /** The general opening played in the game. */
+    muteInsightOpeningFamilyHelp: string;
+    /** The opening variation played in the game. */
+    muteInsightOpeningHelp: string;
+    /** Results by opening */
+    muteInsightOpeningPreset: string;
+    /** Opponent rating */
+    muteInsightOpponentRating: string;
+    /** The average rating of your opponents. */
+    muteInsightOpponentRatingHelp: string;
+    /** Presets */
+    muteInsightPresets: string;
+    /** Analytics from played games */
+    muteInsightProfileAnalytics: string;
+    /** Rating gain */
+    muteInsightRatingGain: string;
+    /** Rating points gained or lost when the game ended. */
+    muteInsightRatingGainHelp: string;
+    /** Rating gain by time control */
+    muteInsightRatingPreset: string;
+    /** Game result */
+    muteInsightResult: string;
+    /** Whether you won, drew or lost the game. */
+    muteInsightResultHelp: string;
+    /** Some of the games used for these insights */
+    muteInsightSampleGames: string;
+    /** Select all */
+    muteInsightSelectAll: string;
+    /** Shared with everybody. */
+    muteInsightSharedEverybody: string;
+    /** Shared with friends only. */
+    muteInsightSharedFriends: string;
+    /** Shared with nobody. */
+    muteInsightSharedNobody: string;
+    /** Insights */
+    muteInsightShort: string;
+    /** Rated games: %s */
+    muteInsightSummary: I18nFormat;
+    /** Time control */
+    muteInsightTimeControl: string;
+    /** The rating category, such as Blitz or Rapid. */
+    muteInsightTimeControlHelp: string;
+    /** Chess Insights */
+    muteInsightTitle: string;
+    /** Insights are unavailable. Please try again later. */
+    muteInsightUnavailable: string;
+    /** Update insights */
+    muteInsightUpdate: string;
+    /** Victory */
+    muteInsightVictory: string;
+    /** White */
+    muteInsightWhite: string;
+    /** Or invite a Mute Chess player: */
+    muteInvitePlayer: string;
+    /** Acceptable move */
+    muteLabAcceptable: string;
+    /** Moves that keep an advantage: %s. */
+    muteLabAdvantage: I18nFormat;
+    /** Automatic */
+    muteLabAutomatic: string;
+    /** Moves that keep the position balanced: %s. */
+    muteLabBalanced: I18nFormat;
+    /** Black to move */
+    muteLabBlack: string;
+    /** Blunder */
+    muteLabBlunder: string;
+    /** Current position with the selected move highlighted */
+    muteLabBoard: string;
+    /** Candidate comparison */
+    muteLabCandidates: string;
+    /** Maia probability from 600 to 2600. Arrow keys explore the chart; Enter selects a rating. */
+    muteLabChartHelp: string;
+    /** Close Maia Lab */
+    muteLabClose: string;
+    /** Defensive resources: %s. */
+    muteLabDefending: I18nFormat;
+    /** Depth %s */
+    muteLabDepth: I18nFormat;
+    /** The position description needs the full rating sweep and Stockfish evaluations for every legal move. */
+    muteLabDescriptionPending: string;
+    /** Evaluation loss (pawns) */
+    muteLabEvalLoss: string;
+    /** Stockfish evaluation */
+    muteLabEvaluation: string;
+    /** Maia probabilities predict model choices, not measured human solve rates. Stockfish evaluations use White’s perspective. Descriptions summarize this position; they do not change game classifications. */
+    muteLabExplain: string;
+    /** Explore selected move */
+    muteLabExplore: string;
+    /** Good move */
+    muteLabGood: string;
+    /** These moves are rarely Maia’s first choice across the rating range. */
+    muteLabHard: string;
+    /** These moves are Maia’s first choice at most rating levels. */
+    muteLabIntuitive: string;
+    /** Stockfish win-rate loss (percentage points) */
+    muteLabMapAxis: string;
+    /** Left: stronger moves. Up: more likely Maia choices. Moves without an engine evaluation are omitted. */
+    muteLabMapHelp: string;
+    /** Not yet available */
+    muteLabMissing: string;
+    /** How intuitive these moves appear varies across Maia rating levels. */
+    muteLabMixed: string;
+    /** Model: %1$s · History: %2$s */
+    muteLabModel: I18nFormat;
+    /** Move */
+    muteLabMove: string;
+    /** %s moves */
+    muteLabMoveCount: I18nFormat;
+    /** Move map */
+    muteLabMoveMap: string;
+    /** off */
+    muteLabOff: string;
+    /** on */
+    muteLabOn: string;
+    /** Maia Lab */
+    muteLabOpen: string;
+    /** Moves with an overwhelming winning advantage: %s. */
+    muteLabOverwhelming: I18nFormat;
+    /** %1$s and %2$s */
+    muteLabPair: I18nFormat;
+    /** Waiting for analysis… */
+    muteLabPending: string;
+    /** Preview %s */
+    muteLabPreview: I18nFormat;
+    /** Maia probability */
+    muteLabProbability: string;
+    /** Rating samples: %1$s / %2$s */
+    muteLabProgress: I18nFormat;
+    /** Stockfish quality */
+    muteLabQuality: string;
+    /** Maia rating */
+    muteLabRating: string;
+    /** Moves by rating */
+    muteLabRatingChart: string;
+    /** Moves that offer the best resistance: %s. */
+    muteLabResistance: I18nFormat;
+    /** Selected move: %s */
+    muteLabSelected: I18nFormat;
+    /** Select Maia %s */
+    muteLabSelectRating: I18nFormat;
+    /** Show candidates */
+    muteLabShow: string;
+    /** Stay alert: %s is a tempting but weaker choice. */
+    muteLabTempting: I18nFormat;
+    /** This position has no legal moves. */
+    muteLabTerminal: string;
+    /** Maia Lab */
+    muteLabTitle: string;
+    /** Tread carefully: this position is highly treacherous! It is easy to go astray with a tempting move like %s. */
+    muteLabTreacherous: I18nFormat;
+    /** %1$s, %2$s and %3$s */
+    muteLabTriple: I18nFormat;
+    /** Analysis is unavailable. Close this dialog and retry with the engine enabled. */
+    muteLabUnavailable: string;
+    /** White to move */
+    muteLabWhite: string;
+    /** Winning continuations: %s. */
+    muteLabWinning: I18nFormat;
+    /** Empirical Stockfish win rate (side to move) */
+    muteLabWinrate: string;
+    /** Leading moves */
+    muteLeadingMoves: string;
+    /** %s is an open identity you can use across compatible apps. Your npub is public; your nsec is the private key you use to sign in. */
+    muteLoginIdentity: I18nFormat;
+    /** Your %s identity connects you to your profile and games. No email needed. */
+    muteLoginIntro: I18nFormat;
+    /** To return on another device, use the same key or signer. Creating a new key creates a different identity. */
+    muteLoginSameIdentity: string;
+    /** A signer keeps your key and approves sign-in for you. You can also create or import a key in this browser. */
+    muteLoginSignerHelp: string;
+    /** Show Maia arrows */
+    muteMaiaArrows: string;
+    /** Maia model */
+    muteMaiaModel: string;
+    /** Maia preferences */
+    muteMaiaPreferences: string;
+    /** Maia analysis rating */
+    muteMaiaRating: string;
+    /** Starting time must be at least 1 minute per side. */
+    muteMinimumClock: string;
+    /** Moves played */
+    muteMoveHistory: string;
+    /** Moves by Rating */
+    muteMovesByRating: string;
+    /** New to Nostr? */
+    muteNewToNostr: string;
+    /** Mute Chess on Nostr */
+    muteNostrContactLabel: string;
+    /** This functionality is not yet supported. */
+    muteNotYetSupported: string;
+    /** You can use the same identity anywhere Nostr is supported. For example, %s is a social site similar to X, where you can follow people and be followed using your Nostr identity. */
+    muteNpubHelpApps: I18nFormat;
+    /** Your npub is your public %s key and your unique identity on Mute Chess. You can change your username, but your npub stays the same. Your npub is public and can be shared with anyone. */
+    muteNpubHelpIdentity: I18nFormat;
+    /** Your npub and nsec form a key pair. Think of them as a username and password: the npub identifies you, and the nsec is your private key. */
+    muteNpubHelpPair: string;
+    /** We use Nostr to keep the personal information we ask for to a minimum. We don't want your email address. Please minimize the personal information you share in your public profile. */
+    muteNpubHelpPrivacy: string;
+    /** Keep your nsec secret. */
+    muteNpubHelpSecret: string;
+    /** Your Nostr identity */
+    muteNpubHelpTitle: string;
+    /** Someone who has it could sign in to your account here or post messages as you on Nostr. */
+    muteNpubHelpWarning: string;
+    /** off */
+    muteOff: string;
+    /** on */
+    muteOn: string;
+    /** Others */
+    muteOthers: string;
+    /** Page not found */
+    mutePageNotFound: string;
+    /** Pairing is temporarily unavailable */
+    mutePairingUnavailable: string;
+    /** Your wings are active. Thank you! */
+    mutePatronThanks: string;
+    /** Play without signing in */
+    mutePlayAnon: string;
+    /** This username doesn't match any Mute Chess player. */
+    mutePlayerNotFound: string;
+    /** Maia analysis rating */
+    mutePrimaryMaiaRating: string;
+    /** Profile & settings */
+    muteProfileSettings: string;
+    /** Promotion canceled */
+    mutePromotionCanceled: string;
+    /** Public name */
+    mutePublicName: string;
+    /** Only real-time games are supported. */
+    muteRealTimeOnly: string;
+    /** Reset arrow colors */
+    muteResetArrows: string;
+    /** Return to the homepage */
+    muteReturnToHomepage: string;
+    /** Save key and play */
+    muteSaveKeyAndPlay: string;
+    /** Add second Maia engine */
+    muteSecondMaiaEnabled: string;
+    /** Second Maia analysis rating */
+    muteSecondMaiaRating: string;
+    /** Show key */
+    muteShowKey: string;
+    /** Log in with signer */
+    muteSigner: string;
+    /** Sign in */
+    muteSignIn: string;
+    /** Sign in or join */
+    muteSignInOrJoin: string;
+    /** Free, open-source chess with human-like Maia opponents. */
+    muteSiteDescription: string;
+    /** Mute Chess — Stay human. Play bots. */
+    muteSiteTitle: string;
+    /** Show Stockfish arrows */
+    muteStockfishArrows: string;
+    /** This is a shared analysis board. Use it to analyze and annotate games, discuss positions with friends, or give chess lessons. Let's see how it works. */
+    muteStudyWelcomeText: string;
+    /** Welcome to Mute Chess studies! */
+    muteStudyWelcomeTitle: string;
+    /** Thorough */
+    muteThorough: string;
+    /** Timing style */
+    muteTimingStyle: string;
+    /** Use move history */
+    muteUseHistory: string;
+    /** Username */
+    muteUserName: string;
+    /** Analyze a game or position. */
+    muteWelcomeAnalyze: string;
+    /** Find and follow your friends. */
+    muteWelcomeFindFriends: string;
+    /** Play a human-like Maia opponent. */
+    muteWelcomePlayMaia: string;
+    /** Configure Mute Chess to your liking. */
+    muteWelcomeSettings: string;
+    /** Welcome to Mute Chess! */
+    muteWelcomeTitle: string;
     /** Name */
     name: string;
     /** %s bookmarks */

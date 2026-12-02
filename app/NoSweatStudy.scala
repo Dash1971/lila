@@ -314,7 +314,9 @@ final class NoSweatStudy(env: Env)(using ec: Executor):
         409,
         "Position changed"
       )
-      _ <- env.bot.player.apply(pov.get, uci, Some(false))(using Me(bot.get))
+      _ <- env.bot.player.apply(pov.get, uci, Some(false))(using Me(bot.get))(using
+        lila.core.round.ApiMove.bot
+      )
     yield ()
 
   def stop(expectedRun: String): Funit =
