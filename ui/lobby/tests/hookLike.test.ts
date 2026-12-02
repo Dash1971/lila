@@ -33,6 +33,7 @@ for (const noSweat of [true, false]) {
       'abcdefg',
       'abcdefghi',
       'abcdefgh\n',
+      'ab_Cd-12',
     ]) {
       matches.length = posts.length = 0;
       history.replaceState(null, '', '/?hook_like=' + encodeURIComponent(invalid));
@@ -41,7 +42,7 @@ for (const noSweat of [true, false]) {
       assert.deepEqual(matches, [], invalid);
       assert.deepEqual(posts, [], invalid);
     }
-    for (const id of ['a1b2c3d4', 'Ab12Cd34', 'ab_Cd-12']) {
+    for (const id of ['a1b2c3d4', 'Ab12Cd34']) {
       matches.length = posts.length = 0;
       history.replaceState(null, '', '/?hook_like=' + id);
       initModule({ noSweat } as any);

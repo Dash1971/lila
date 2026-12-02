@@ -10,7 +10,7 @@ private[web] object NoSweatStaticContent:
     if net.siteName.startsWith("Mute Chess") || net.siteName.startsWith("MuteChess") ||
       net.siteName.startsWith("No Sweat Chess") || net.domain.value == "mutechess.org"
     then
-      Some(lila.ui.bits.structuredData("Organization"):
+      Some(lila.ui.bits.structuredDataTrusted("Organization"):
         Json.obj(
           "url" -> net.baseUrl,
           "name" -> "Mute Chess",

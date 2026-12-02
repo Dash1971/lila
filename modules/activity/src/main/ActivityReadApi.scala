@@ -5,7 +5,6 @@ import play.api.i18n.Lang
 import scalalib.HeapSort
 
 import lila.core.chess.Rank
-import lila.core.id.ForumCategId
 import lila.core.game.LightPov
 import lila.core.swiss.IdName as SwissIdName
 import lila.db.AsyncCollFailingSilently
@@ -63,9 +62,7 @@ final class ActivityReadApi(
         (~allForumPosts).flatMap(_.topic.possibleTeamId).distinct
       )
       forumPosts = allForumPosts.map(
-        _.filterNot: post =>
-          post.topic.categId == ForumCategId("diagnostic") ||
-            post.topic.possibleTeamId.exists(hiddenForumTeamIds.contains)
+        _.filterNot(_.topic.possibleTeamId.exists(hiddenForumTeamIds.contains))
       )
       ublogPosts <- a.ublogPosts
         .traverse: p =>
