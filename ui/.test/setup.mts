@@ -5,6 +5,7 @@ const { window } = new JSDOM('<!doctype html><html><body></body></html>', {
   url: 'https://lichess.org',
   pretendToBeVisual: true,
 });
+window.document.documentElement.lang = 'en-US';
 
 define('$html', (s: TemplateStringsArray, ..._: any[]) => s[0]);
 define('$trim', (s: TemplateStringsArray, ..._: any[]) => s[0]);
@@ -46,6 +47,7 @@ define(
 );
 define('site', {
   sri: '_test_sri_',
+  asset: { url: (path: string) => path, flairSrc: (name: string) => name },
 });
 
 function define(k: any, v: any) {
