@@ -8,19 +8,19 @@ import { storage, type LichessStorage } from 'lib/storage';
 import { alert } from 'lib/view';
 
 import Filter from './filter';
-import * as hookRepo from './hookRepo';
+import LobbyHooks from './hooks';
 import type {
   LobbyOpts,
   LobbyData,
   Tab,
   Mode,
   Sort,
-  Hook,
   Pool,
   PoolMember,
   GameType,
   ForceSetupOptions,
   LobbyMe,
+  Hook,
 } from './interfaces';
 import * as seekRepo from './seekRepo';
 import SetupController from './setupCtrl';
@@ -38,12 +38,12 @@ export default class LobbyController {
   tab: Tab;
   mode: Mode;
   sort: Sort;
-  stepHooks: Hook[] = [];
   stepping = false;
   redirecting = false;
   poolMember?: PoolMember;
   pools: Pool[];
   filter: Filter;
+  hooks: LobbyHooks;
   setupCtrl: SetupController;
 
   private readonly poolInStorage: LichessStorage;
@@ -56,15 +56,14 @@ export default class LobbyController {
   ) {
     this.data = {
       ...opts.data,
-      hooks: [],
       seeks: [],
     };
     this.me = opts.data.me;
     this.pools = opts.pools;
     this.playban = opts.playban;
+    this.hooks = new LobbyHooks(opts.data.hooks);
     this.filter = new Filter(storage.make('lobby.filter'), this);
     this.setupCtrl = new SetupController(this);
-    hookRepo.initAll(this);
     seekRepo.initAll(this);
     this.socket = new LobbySocket(opts.socketSend, this);
 
@@ -157,7 +156,7 @@ export default class LobbyController {
     } else {
       setInterval(() => {
         if (this.poolMember) this.poolIn();
-        else if (this.tab === 'real_time' && !this.data.hooks.length) this.socket.realTimeIn();
+        else if (this.tab === 'real_time' && !this.hooks.count()) this.socket.realTimeIn();
       }, 10 * 1000);
       // Maia pairing redraws immediately; the native lobby VNodes are only
       // initialized after this constructor returns.
@@ -167,7 +166,7 @@ export default class LobbyController {
 
     pubsub.on('socket.open', () => {
       if (this.tab === 'real_time') {
-        this.data.hooks = [];
+        this.hooks.setAll([]);
         this.socket.realTimeIn();
       } else if (this.tab === 'pools' && this.poolMember) this.poolIn();
       else if (this.tab === 'seeks') this.fetchSeeks();
@@ -182,7 +181,7 @@ export default class LobbyController {
     numberSpread(elm, nbSteps, wsPingInterval(), initialCount);
 
   private doFlushHooks() {
-    this.stepHooks = this.data.hooks.slice(0);
+    this.hooks.flush();
     if (this.tab === 'real_time') this.redraw();
   }
 
@@ -209,7 +208,7 @@ export default class LobbyController {
       else if (tab === 'real_time') this.socket.realTimeIn();
       else if (this.tab === 'real_time') {
         this.socket.realTimeOut();
-        this.data.hooks = [];
+        this.hooks.setAll([]);
       }
       this.tab = this.stores.tab.set(tab);
       this.redraw();
@@ -232,7 +231,7 @@ export default class LobbyController {
   };
 
   clickHook = async (id: string) => {
-    const hook = hookRepo.find(this, id);
+    const hook = this.hooks.find(id);
     if (!hook || hook.disabled || this.stepping || this.redirecting) return;
     if (hook.action === 'cancel' || (await variantConfirm(hook.variant)))
       this.socket.send(hook.action, hook.id);
@@ -251,6 +250,11 @@ export default class LobbyController {
     this.redraw();
   };
 
+  onHookCreate = (hook: Hook) => {
+    this.hooks.onCreate({ hook });
+    this.flushHooks(true);
+  };
+
   clickPool = (id: string) => {
     if (this.opts.noSweat) {
       const pool = this.pools.find(p => p.id === id)!;
@@ -258,7 +262,7 @@ export default class LobbyController {
       return;
     }
     if (!this.me) {
-      xhr.anonPoolSeek(this.pools.find(p => p.id === id)!);
+      xhr.anonPoolSeek(this.pools.find(p => p.id === id)!).then(this.onHookCreate);
       this.setTab('real_time');
     } else if (this.poolMember?.id === id) this.leavePool();
     else this.enterPool({ id });
@@ -360,7 +364,7 @@ export default class LobbyController {
   awake = () => {
     switch (this.tab) {
       case 'real_time':
-        this.data.hooks = [];
+        this.hooks.setAll([]);
         this.socket.realTimeIn();
         break;
       case 'seeks':

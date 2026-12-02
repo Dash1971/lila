@@ -37,9 +37,15 @@ object InsightChart:
   )
 
   def fromAnswer[X](
-      getLightUser: LightUser.Getter,
-      focused: Boolean = false
-  )(answer: Answer[X])(using Translate, Executor): Fu[InsightChart] =
+  def fromAnswer[X](answer: Answer[X])(using Translate, Executor)(using
+      getLightUser: LightUser.Getter
+  ): Fu[InsightChart] =
+    fromAnswer(getLightUser, focused = false)(answer)
+
+  def fromAnswer[X](getLightUser: LightUser.Getter, focused: Boolean)(answer: Answer[X])(using
+      Translate,
+      Executor
+  ): Fu[InsightChart] =
 
     import answer.*, question.*
 

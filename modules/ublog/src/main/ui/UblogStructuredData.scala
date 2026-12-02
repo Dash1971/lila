@@ -9,7 +9,7 @@ import lila.core.config.NetConfig
 import lila.ui.{ Helpers, OpenGraph }
 import lila.ui.ScalatagsTemplate.{ *, given }
 
-final class UblogStructuredData(helpers: Helpers, net: NetConfig):
+final class UblogStructuredData(helpers: Helpers, net: NetConfig, untrustedFrag: JsObject => Frag):
   import helpers.*
 
   private given Writes[Instant] = Writes: d =>

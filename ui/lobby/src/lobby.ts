@@ -65,12 +65,11 @@ export function initModule(opts: LobbyOpts) {
       return;
     }
     const { ratingMin, ratingMax } = lobbyCtrl.setupCtrl.makeSetupStore('hook')();
-    xhr.text(
-      xhr.url(`/setup/hook/${site.sri}/like/${gameId}`, { deltaMin: ratingMin, deltaMax: ratingMax }),
-      {
+    xhr
+      .json(xhr.url(`/setup/hook/${site.sri}/like/${gameId}`, { deltaMin: ratingMin, deltaMax: ratingMax }), {
         method: 'post',
-      },
-    );
+      })
+      .then(lobbyCtrl.onHookCreate);
     lobbyCtrl.setTab('real_time');
     history.replaceState(null, '', '/');
   });

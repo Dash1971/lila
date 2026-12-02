@@ -1,5 +1,5 @@
 package controllers
-import play.api.libs.json.{ JsValue, Json }
+import play.api.libs.json.Json
 import play.api.mvc.*
 
 import lila.app.{ *, given }
@@ -7,6 +7,10 @@ import lila.core.i18n.Translate
 import lila.insight.{ InsightDimension, InsightMetric, NoSweatInsights }
 
 final class Insight(env: Env) extends LilaController(env):
+
+  def home = Auth { _ ?=> me ?=>
+    Redirect(routes.Insight.index(me.username))
+  }
 
   def refresh(username: UserStr) = OpenOrScoped(): ctx ?=>
     AccessibleApi(username): user =>
@@ -81,7 +85,7 @@ final class Insight(env: Env) extends LilaController(env):
             if env.noSweat.enabled && !NoSweatInsights.accepts(raw) then
               fuccess(JsonBadRequest(lila.core.i18n.I18nKey.unchecked("muteNotYetSupported").txt()))
             else
-              raw.question.fold(BadRequest.toFuccess): q =>
+              raw.question.filter(_.canAsk).fold(BadRequest.toFuccess): q =>
                 env.insight.api
                   .ask(q, user)
                   .flatMap(

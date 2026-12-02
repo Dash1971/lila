@@ -78,7 +78,7 @@ final class InsightUi(helpers: Helpers, focused: Boolean = false):
         br,
         p(
           trans.insight.maybeAskThemToChangeTheir(
-            a(cls := "button", href := routes.Pref.form("site"))(trans.insight.insightsSettings.txt())
+            a(cls := "button", href := routes.Pref.form("privacy"))(trans.insight.insightsSettings.txt())
           )
         )
       )
