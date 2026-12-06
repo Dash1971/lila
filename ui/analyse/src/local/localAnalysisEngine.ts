@@ -125,12 +125,15 @@ export class LocalAnalysisEngine {
     window.addEventListener('pagehide', shutdown);
     this.busy = true;
     try {
-      const table = await loadOpenings();
+      // Opening metadata is optional; an asset failure must not stop ordinary grading.
+      const table = await loadOpenings().catch(() => undefined);
       if (abort.signal.aborted || !current()) return false;
-      const lastBook = lastOpeningIndex(
-        nodes.map(n => n.fen),
-        table,
-      );
+      const lastBook = table
+        ? lastOpeningIndex(
+            nodes.map(n => n.fen),
+            table,
+          )
+        : -1;
       const bookPly = lastBook < 0 ? -1 : nodes[lastBook].ply;
       const verifier = new FullGameClassifier({
         search: (fen, signal, depth, time, session) => fish.search(fen, [], signal, depth, time, session),

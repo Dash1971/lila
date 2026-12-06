@@ -11,6 +11,7 @@ import { LocalAnalysisEngine, type LocalAnalysisResult } from '../src/local/loca
 import { BoardReview } from '../src/noSweatBoardReview';
 import { after } from '../src/noSweatCore';
 import { FullGameClassifier } from '../src/noSweatFullReview';
+import { openingTable } from '../src/noSweatOpening';
 
 const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const makeLine = () => {
@@ -90,6 +91,53 @@ test('study review retains its native chapter division request', async () => {
   assert.deepEqual(await engine.getDivision(), { middle: 20 });
   assert.equal(fetch.mock.calls[0].arguments[0], '/study/config/chapter?divisionOnly=1');
   fetch.mock.restore();
+});
+
+test('opening-table download failures leave Book unavailable and still publish ordinary grades', async () => {
+  (site as any).asset = { url: (path: string) => path };
+  for (const fail of [
+    async () => {
+      throw new TypeError('Network unavailable');
+    },
+    async () => new Response('Not found', { status: 404 }),
+  ]) {
+    const nodes = makeLine();
+    nodes[1].glyphs = [];
+    const ctrl = {
+      noSweat: {},
+      synthetic: true,
+      mainline: nodes,
+      tree: { root: nodes[0] },
+      isCevalAllowed: () => true,
+      ceval: { engines: { getEngine: () => ({ tech: 'NNUE', assets: {} }) } },
+    } as unknown as AnalyseCtrl;
+    const engine = new LocalAnalysisEngine(ctrl);
+    const result = { localUpdate: { tree: structuredClone(nodes[0]), analysis: {} } } as LocalAnalysisResult;
+    const fetch = mock.method(globalThis, 'fetch', fail);
+    const run = mock.method(
+      FullGameClassifier.prototype,
+      'run',
+      async (_nodes, _signal, current, _progress, _quality, bookPly) => {
+        assert.equal(current(), true);
+        assert.equal(bookPly, -1, 'no Book boundary is invented when the table is unavailable');
+        return new Map([[1, '!!' as const]]);
+      },
+    );
+    try {
+      assert.equal(await engine.verifyBrilliants(result, () => {}), true);
+      assert.equal(run.mock.callCount(), 1);
+      assert.equal(fetch.mock.callCount(), 1);
+      assert.equal(openingTable(), undefined);
+      assert.deepEqual(
+        result.localUpdate.tree.children[0].glyphs?.map(g => g.symbol),
+        ['!!'],
+      );
+      assert.equal(engine.busy, false);
+    } finally {
+      run.mock.restore();
+      fetch.mock.restore();
+    }
+  }
 });
 
 test('switching tabs cannot silently cancel whole-game classifications; leaving the page still cancels', async () => {
