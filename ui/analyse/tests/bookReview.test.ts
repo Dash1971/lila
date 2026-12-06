@@ -5,7 +5,7 @@ import { init, attributesModule } from 'snabbdom';
 
 import { annotationShapes } from 'lib/game/glyphs';
 import { licon } from 'lib/licon';
-import { bookGlyphs, bookLabel } from 'lib/nosweat/book';
+import { bookCountLabel, bookGlyphs, bookLabel } from 'lib/nosweat/book';
 import { mainlineNodeList } from 'lib/tree/ops';
 import type { TreeNodeBase } from 'lib/tree/types';
 import { hl } from 'lib/view';
@@ -13,7 +13,7 @@ import { hl } from 'lib/view';
 import type AnalyseCtrl from '../src/ctrl';
 import { LocalAnalysisEngine, type LocalAnalysisResult } from '../src/local/localAnalysisEngine';
 import { nextGlyphSymbol } from '../src/nodeFinder';
-import { BookMoves, bookDetails } from '../src/noSweatBook';
+import { BookMoves, bookDetails, nextBookMove } from '../src/noSweatBook';
 import type { Annotation } from '../src/noSweatClassify';
 import { FullGameClassifier, classificationCounts, qualityGlyph } from '../src/noSweatFullReview';
 import { lastOpeningIndex, loadOpenings, openingEpd } from '../src/noSweatOpening';
@@ -263,4 +263,53 @@ test('grade navigation skips Book and the nonvisual move details announce its tr
   assert.ok(renderCurrentNode(context).includes('Book'));
   ctrl.settings.showMainlineAnalysis = false;
   assert.ok(!renderCurrentNode(context).includes('Book'));
+});
+
+test('Book count navigation cycles by side from any ply and honors the current Book set', () => {
+  const nodes = Array.from({ length: 13 }, (_, i) => ({ ply: i + 32, fen: '', uci: i ? 'a2a3' : undefined }));
+  const isBook = (n: TreeNodeBase) => n.ply <= 42;
+  assert.equal(nextBookMove(nodes, 'white', 32, isBook)?.ply, 33);
+  assert.equal(nextBookMove(nodes, 'white', 33, isBook)?.ply, 35);
+  assert.equal(nextBookMove(nodes, 'white', 42, isBook)?.ply, 33);
+  assert.equal(nextBookMove(nodes, 'black', 33, isBook)?.ply, 34);
+  assert.equal(nextBookMove(nodes, 'black', 42, isBook)?.ply, 34);
+  assert.equal(nextBookMove(nodes, 'black', 5, isBook)?.ply, 34);
+  assert.equal(
+    nextBookMove(nodes, 'white', 33, () => false),
+    undefined,
+  );
+});
+
+test('Book count action uses the native formatted translation in all ten locales', () => {
+  const previous = i18n;
+  for (const locale of [
+    'en-US',
+    'de-DE',
+    'es-ES',
+    'fr-FR',
+    'hi-IN',
+    'ja-JP',
+    'ko-KR',
+    'pt-BR',
+    'ru-RU',
+    'zh-CN',
+  ]) {
+    const xml = readFileSync(
+      new URL(`../../../translation/dest/site/${locale}.xml`, import.meta.url),
+      'utf8',
+    );
+    const template = xml.match(/<string name="muteBookCount">([^<]+)<\/string>/)![1];
+    assert.deepEqual([...template.matchAll(/%\d\$s/g)].map(m => m[0]).sort(), ['%1$s', '%2$s']);
+    (globalThis as any).i18n = {
+      site: {
+        white: 'W',
+        black: 'B',
+        muteBookCount: (side: string, count: number) =>
+          template.replace('%1$s', side).replace('%2$s', String(count)),
+      },
+    };
+    assert.equal(bookCountLabel('white', 5), template.replace('%1$s', 'W').replace('%2$s', '5'));
+    assert.equal(bookCountLabel('black', 0), template.replace('%1$s', 'B').replace('%2$s', '0'));
+  }
+  (globalThis as any).i18n = previous;
 });

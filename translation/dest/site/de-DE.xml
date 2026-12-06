@@ -1359,4 +1359,5 @@ Leer lassen, um Partien von der normalen Ausgangsstellung aus zu starten.</strin
   <string name="mutePromotionCanceled">Umwandlung abgebrochen</string>
     <string name="muteBook">Theorie</string>
     <string name="muteBookHelp">Ein bekannter Zug aus der Eröffnungstheorie.</string>
+    <string name="muteBookCount">Nächster Theoriezug (%1$s, %2$s)</string>
 </resources>

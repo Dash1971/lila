@@ -2,12 +2,15 @@ import { h, thunk, type VNode } from 'snabbdom';
 
 import { getPlayer } from 'lib/game';
 import { licon } from 'lib/licon';
+import { bookCountLabel, bookLabel } from 'lib/nosweat/book';
+import type { TreeNodeBase } from 'lib/tree/types';
 import { bind, dataIcon, onInsert } from 'lib/view';
 import { userLink } from 'lib/view/userLink';
 
 import type AnalyseCtrl from '@/ctrl';
 
 import type { AnalysisMetaSide, GamePhase } from '../interfaces';
+import { bookMovesForColor } from '../noSweatBook';
 import { classificationCounts, moveClasses } from '../noSweatFullReview';
 import { findTag } from '../study/studyChapters';
 
@@ -83,9 +86,43 @@ const error = (nb: number, color: Color, advice: Advice) =>
 const doRender = (ctrl: AnalyseCtrl): VNode => {
   if (ctrl.noSweat) {
     const metric = (value: number, suffix = '') => (Number.isFinite(value) ? `${value}${suffix}` : '—');
+    const isBook = (n: TreeNodeBase) => !!ctrl.noSweat?.isBook?.(n);
     const counts = {
-      white: classificationCounts(ctrl.mainline, 'white', n => !!ctrl.noSweat?.isBook?.(n)),
-      black: classificationCounts(ctrl.mainline, 'black', n => !!ctrl.noSweat?.isBook?.(n)),
+      white: classificationCounts(ctrl.mainline, 'white', isBook),
+      black: classificationCounts(ctrl.mainline, 'black', isBook),
+    };
+    const bookCounts = {
+      white: bookMovesForColor(ctrl.mainline, 'white', isBook).length,
+      black: bookMovesForColor(ctrl.mainline, 'black', isBook).length,
+    };
+    const bookRow = () => {
+      const count = (color: Color) =>
+        h(
+          'td',
+          h(
+            'button.fbt',
+            {
+              attrs: {
+                type: 'button',
+                disabled: !bookCounts[color],
+                'aria-label': bookCountLabel(color, bookCounts[color]),
+              },
+              hook: bind('click', () => ctrl.noSweat?.jumpToBook(color), ctrl.redraw),
+            },
+            String(bookCounts[color]),
+          ),
+        );
+      return h('tr.nosweat-summary-book', [
+        count('white'),
+        h(
+          'td',
+          h('span.nosweat-summary-label', [
+            h('span.nosweat-summary-symbol', { attrs: { 'aria-hidden': 'true', 'data-icon': licon.Book } }),
+            h('span', bookLabel()),
+          ]),
+        ),
+        count('black'),
+      ]);
     };
     return h('div.advice-summary.nosweat-summary', [
       h('table', [
@@ -98,7 +135,7 @@ const doRender = (ctrl: AnalyseCtrl): VNode => {
           ]),
         ),
         h('tbody', [
-          ...moveClasses.map((category, i) => {
+          ...moveClasses.flatMap((category, i) => {
             const count = (c: Color) =>
               h(
                 'td',
@@ -115,7 +152,7 @@ const doRender = (ctrl: AnalyseCtrl): VNode => {
                   String(counts[c][i]),
                 ),
               );
-            return h('tr', [
+            const row = h('tr', [
               count('white'),
               h(
                 'td',
@@ -127,6 +164,7 @@ const doRender = (ctrl: AnalyseCtrl): VNode => {
               ),
               count('black'),
             ]);
+            return i === 0 ? [row, bookRow()] : [row];
           }),
           h('tr.accuracy', [
             h('td', metric(ctrl.mainlineAnalysis!.white.accuracy, '%')),

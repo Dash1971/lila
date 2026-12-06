@@ -17,7 +17,7 @@ import { hl, type VNode } from 'lib/view';
 import type AnalyseCtrl from './ctrl';
 import { engineArrows, engineShapes, engineColors, type EngineColors } from './noSweatArrows';
 import { BoardReview } from './noSweatBoardReview';
-import { BookMoves } from './noSweatBook';
+import { BookMoves, nextBookMove } from './noSweatBook';
 import { candidateWhiteCp, qualityLabels, stockfishWinrate } from './noSweatCandidateQuality';
 import { encodeHistory, legalUcis, policy, san, position, standardUci, type Candidate } from './noSweatCore';
 import { reviewClick, reviewMove } from './noSweatEvents';
@@ -75,6 +75,10 @@ export class NoSweatAnalysis {
   isBook(node: TreeNodeBase = this.ctrl.node): boolean {
     const analysis = this.ctrl.mainlineAnalysis;
     return this.bookMoves.has(node, this.ctrl.mainline, !!analysis && !analysis.partial);
+  }
+  jumpToBook(color: Color): void {
+    const node = nextBookMove(this.ctrl.mainline, color, this.ctrl.node.ply, n => this.isBook(n));
+    if (node) this.ctrl.jumpToMain(node.ply);
   }
   mountOpening(element: HTMLElement): void {
     this.opening?.destroy();

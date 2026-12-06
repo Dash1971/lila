@@ -1353,4 +1353,5 @@ Deixe em branco para começar as partidas na posição inicial padrão.</string>
   <string name="mutePromotionCanceled">Promoção cancelada</string>
     <string name="muteBook">Teórico</string>
     <string name="muteBookHelp">Um lance conhecido da teoria de aberturas.</string>
+    <string name="muteBookCount">Próximo lance teórico (%1$s, %2$s)</string>
 </resources>

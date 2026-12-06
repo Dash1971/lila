@@ -1317,4 +1317,5 @@
   <string name="mutePromotionCanceled">升变已取消</string>
     <string name="muteBook">定式</string>
     <string name="muteBookHelp">已知的开局理论着法。</string>
+    <string name="muteBookCount">下一个定式着法（%1$s，%2$s）</string>
 </resources>

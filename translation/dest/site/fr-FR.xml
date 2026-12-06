@@ -1358,4 +1358,5 @@ Laissez vide pour commencer les parties à partir de la position initiale normal
   <string name="mutePromotionCanceled">Promotion annulée</string>
     <string name="muteBook">Théorique</string>
     <string name="muteBookHelp">Un coup connu de la théorie des ouvertures.</string>
+    <string name="muteBookCount">Coup théorique suivant (%1$s, %2$s)</string>
 </resources>

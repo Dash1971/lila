@@ -4,6 +4,12 @@ import { muteText } from './i18n';
 
 export const bookSource = 'mute-chess-book-v1';
 export const bookLabel = (): string => muteText('Book', 'Book');
+export function bookCountLabel(color: Color, count: number): string {
+  const text =
+    typeof i18n !== 'undefined' ? (i18n.site as unknown as Record<string, unknown>).muteBookCount : undefined;
+  const side = typeof i18n !== 'undefined' ? i18n.site[color] : color;
+  return typeof text === 'function' ? text(side, count) : `${bookLabel()}: ${count} · ${side}`;
+}
 export const bookHelp = (): string => muteText('BookHelp', 'A known opening theory move.');
 
 // Display-only: never insert this synthetic glyph into a tree or PGN NAG list.

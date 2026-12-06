@@ -1317,4 +1317,5 @@ FEN 포지션을 생성하기 위해 %s를 사용할 수 있습니다.
   <string name="mutePromotionCanceled">승격이 취소되었습니다</string>
     <string name="muteBook">정석</string>
     <string name="muteBookHelp">알려진 오프닝 이론의 수입니다.</string>
+    <string name="muteBookCount">다음 정석 수 (%1$s, %2$s)</string>
 </resources>

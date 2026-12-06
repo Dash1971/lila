@@ -1441,4 +1441,5 @@
   <string name="mutePromotionCanceled">Превращение отменено</string>
     <string name="muteBook">Теория</string>
     <string name="muteBookHelp">Известный ход из теории дебютов.</string>
+    <string name="muteBookCount">Следующий теоретический ход (%1$s, %2$s)</string>
 </resources>

@@ -1314,4 +1314,5 @@
   <string name="mutePromotionCanceled">プロモーションがキャンセルされました</string>
     <string name="muteBook">定跡</string>
     <string name="muteBookHelp">定跡として知られている指し手です。</string>
+    <string name="muteBookCount">次の定跡手（%1$s、%2$s）</string>
 </resources>

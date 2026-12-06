@@ -28,6 +28,24 @@ export class BookMoves {
   }
 }
 
+export function bookMovesForColor<T extends TreeNodeBase>(
+  line: readonly T[],
+  color: Color,
+  isBook: (node: T) => boolean,
+): T[] {
+  return line.filter(n => n.uci && (n.ply % 2 === 1 ? 'white' : 'black') === color && isBook(n));
+}
+
+export function nextBookMove<T extends TreeNodeBase>(
+  line: readonly T[],
+  color: Color,
+  fromPly: Ply,
+  isBook: (node: T) => boolean,
+): T | undefined {
+  const moves = bookMovesForColor(line, color, isBook);
+  return moves.find(n => n.ply > fromPly) ?? moves[0];
+}
+
 export function bookDetails(node: TreeNodeBase): VNode {
   return hl('div.nosweat-book-details', { attrs: { role: 'status', title: bookHelp() } }, [
     hl('span', { attrs: { 'data-icon': licon.Book, 'aria-hidden': 'true' } }),
