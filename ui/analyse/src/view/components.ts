@@ -9,6 +9,7 @@ import { playable } from 'lib/game';
 import { fixCrazySan, plyToTurn } from 'lib/game/chess';
 import statusView from 'lib/game/view/status';
 import { licon } from 'lib/licon';
+import { isBookGlyph } from 'lib/nosweat/book';
 import * as Prefs from 'lib/prefs';
 import { storage } from 'lib/storage';
 import { path as treePath } from 'lib/tree/tree';
@@ -326,7 +327,16 @@ export function renderMoveNodes(
   const nodes = [h('san', { attrs }, fixCrazySan(node.san!))];
   const dedupedGlyphs = new Map<number, Glyph>();
   (glyphs ?? node.glyphs)?.forEach(g => dedupedGlyphs.set(g.id, g));
-  if (withGlyphs) dedupedGlyphs.forEach(g => nodes.push(h('glyph', { attrs: { title: g.name } }, g.symbol)));
+  if (withGlyphs)
+    dedupedGlyphs.forEach(g =>
+      nodes.push(
+        isBookGlyph(g)
+          ? h('glyph', {
+              attrs: { title: g.name, 'aria-label': g.name, role: 'img', 'data-icon': licon.Book },
+            })
+          : h('glyph', { attrs: { title: g.name } }, g.symbol),
+      ),
+    );
   if (withEval && node.shapes?.length) nodes.push(h('shapes'));
   if (withEval && evalText && ev)
     nodes.push(h('eval', { attrs: { title: evalInfo(ev) } }, evalText.replace('-', '−')));

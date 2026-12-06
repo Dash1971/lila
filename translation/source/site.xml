@@ -1360,4 +1360,7 @@ Leave empty to start games from the normal initial position.</string>
   <string name="muteAboutMaiaFrontendCredit">%1$s and its %2$s inform our analysis interface: Moves by Rating, move-quality colors, position-description logic and inspiration for the Move map.</string>
   <string name="muteAboutMaiaFrontendSource">open-source frontend</string>
   <string name="mutePromotionCanceled">Promotion canceled</string>
+    <string name="muteBook">Book</string>
+    <string name="muteBookHelp">A known opening theory move.</string>
+    <string name="muteBookCount">Next Book move (%1$s, %2$s)</string>
 </resources>

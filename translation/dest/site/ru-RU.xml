@@ -1439,4 +1439,7 @@
   <string name="muteAboutMaiaFrontendCredit">%1$s и его %2$s послужили основой для элементов нашего интерфейса анализа: графика «Ходы по рейтингу», цветов качества ходов, логики описаний позиций и идеи «Карты ходов».</string>
   <string name="muteAboutMaiaFrontendSource">открытый фронтенд</string>
   <string name="mutePromotionCanceled">Превращение отменено</string>
+    <string name="muteBook">Теория</string>
+    <string name="muteBookHelp">Известный ход из теории дебютов.</string>
+    <string name="muteBookCount">Следующий теоретический ход (%1$s, %2$s)</string>
 </resources>

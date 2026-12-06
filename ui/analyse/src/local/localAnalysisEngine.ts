@@ -14,6 +14,7 @@ import { mainlineKey } from '../noSweatBrilliants';
 import { ClassifierClient } from '../noSweatClassifierClient';
 import { ReviewFish } from '../noSweatFish';
 import { FullGameClassifier, qualityGlyph, gameReviewQuality } from '../noSweatFullReview';
+import { lastOpeningIndex, loadOpenings } from '../noSweatOpening';
 
 // modules/tree/.../Analysis.scala
 export interface ServerAnalysisDocument {
@@ -124,6 +125,16 @@ export class LocalAnalysisEngine {
     window.addEventListener('pagehide', shutdown);
     this.busy = true;
     try {
+      // Opening metadata is optional; an asset failure must not stop ordinary grading.
+      const table = await loadOpenings().catch(() => undefined);
+      if (abort.signal.aborted || !current()) return false;
+      const lastBook = table
+        ? lastOpeningIndex(
+            nodes.map(n => n.fen),
+            table,
+          )
+        : -1;
+      const bookPly = lastBook < 0 ? -1 : nodes[lastBook].ply;
       const verifier = new FullGameClassifier({
         search: (fen, signal, depth, time, session) => fish.search(fen, [], signal, depth, time, session),
         classify: (input, signal) => classifier.classify(input, signal),
@@ -137,9 +148,14 @@ export class LocalAnalysisEngine {
         current,
         progress,
         gameReviewQuality(storage.get('nosweat.gameReview.quality')),
+        bookPly,
       );
       if (abort.signal.aborted || !current()) return false;
       for (const node of nodes) {
+        if (node.uci && node.ply <= bookPly) {
+          node.glyphs = node.glyphs?.filter(g => !g.comp || g.id < 1 || g.id > 6);
+          continue;
+        }
         if (!verified.has(node.ply) || this.importedQuality.has(node.ply)) continue;
         node.glyphs = (node.glyphs ?? []).filter(g => g.id < 1 || g.id > 6 || !g.comp);
         const glyph = qualityGlyph(verified.get(node.ply)!);

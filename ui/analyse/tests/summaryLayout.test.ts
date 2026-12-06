@@ -82,7 +82,7 @@ test('separate summary glyphs keep category names and native count navigation', 
   const labels = [...root.querySelectorAll('.nosweat-summary-label')];
   assert.deepEqual(
     labels.map(label => label.lastElementChild?.textContent),
-    ['Brilliant', 'Good', 'Interesting', 'Dubious', 'Mistake', 'Blunder'],
+    ['Brilliant', 'Book', 'Good', 'Interesting', 'Dubious', 'Mistake', 'Blunder'],
   );
   for (const label of labels) {
     assert.equal(label.querySelector('.nosweat-summary-symbol')?.getAttribute('aria-hidden'), 'true');
@@ -107,4 +107,70 @@ test('separate summary glyphs keep category names and native count navigation', 
   );
   assert.equal(redraw.mock.callCount(), 2);
   root.remove();
+});
+
+test('Book summary counts each color once, keeps clickable navigation, and has no footer', () => {
+  const jumpToBook = mock.fn();
+  const redraw = mock.fn();
+  const nodes = Array.from({ length: 12 }, (_, i) => ({
+    ply: 32 + i,
+    uci: i ? 'a2a3' : undefined,
+    fen: '',
+    glyphs: i && i <= 10 ? [{ id: 3 }] : [{ id: 1 }],
+  }));
+  const ctrl = {
+    noSweat: { isBook: (n: { ply: number }) => n.ply <= 42, jumpToBook },
+    bottomColor: () => 'white',
+    mainline: nodes,
+    mainlineAnalysis: { white: { accuracy: 90, acpl: 20 }, black: { accuracy: 80, acpl: 30 } },
+    settings: { showMainlineAnalysis: true },
+    idbTree: { hasLocalAnalysis: true },
+    data: { player: { color: 'white' }, opponent: { color: 'black' } },
+    redraw,
+  } as unknown as AnalyseCtrl;
+  const patch = init([attributesModule, classModule]);
+  const host = document.createElement('div');
+  document.body.append(host);
+  let vnode = patch(host, render(ctrl));
+  const element = vnode.elm as HTMLElement;
+  const row = element.querySelector('.nosweat-summary-book')!;
+  assert.equal(
+    row.previousElementSibling?.querySelector('.nosweat-summary-label')?.lastElementChild?.textContent,
+    'Brilliant',
+  );
+  assert.equal(
+    row.nextElementSibling?.querySelector('.nosweat-summary-label')?.lastElementChild?.textContent,
+    'Good',
+  );
+  const buttons = [...row.querySelectorAll<HTMLButtonElement>('button')];
+  assert.deepEqual(
+    buttons.map(b => b.textContent),
+    ['5', '5'],
+  );
+  assert.ok(buttons.every(b => !b.disabled));
+  buttons.forEach(b => b.click());
+  assert.deepEqual(
+    jumpToBook.mock.calls.map(call => call.arguments),
+    [['white'], ['black']],
+  );
+  assert.equal(redraw.mock.callCount(), 2);
+  assert.deepEqual(
+    [...row.previousElementSibling.querySelectorAll('button')].map(b => b.textContent),
+    ['0', '0'],
+  );
+  assert.equal(row.querySelector('.nosweat-summary-symbol')?.getAttribute('aria-hidden'), 'true');
+  assert.ok(row.querySelector('.nosweat-summary-symbol')?.getAttribute('data-icon'));
+  assert.equal(element.querySelector('.book-selection'), null);
+  assert.ok(!element.textContent?.includes('Book moves:'));
+  ctrl.noSweat!.isBook = () => false;
+  vnode = patch(vnode, render(ctrl));
+  const empty = (vnode.elm as HTMLElement).querySelectorAll<HTMLButtonElement>(
+    '.nosweat-summary-book button',
+  );
+  assert.ok(
+    [...empty].every(b => b.disabled && b.textContent === '0'),
+    'an empty or cleared Book set disables navigation and invalidates summary cache',
+  );
+  assert.deepEqual(ctrl.mainlineAnalysis!.white, { accuracy: 90, acpl: 20 });
+  element.remove();
 });

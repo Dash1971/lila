@@ -11,17 +11,19 @@ import { muteText } from 'lib/nosweat/i18n';
 import { MaiaLab } from 'lib/nosweat/maiaLab';
 import { labText } from 'lib/nosweat/maiaLabI18n';
 import { storage } from 'lib/storage';
+import type { TreeNodeBase } from 'lib/tree/types';
 import { hl, type VNode } from 'lib/view';
 
 import type AnalyseCtrl from './ctrl';
 import { engineArrows, engineShapes, engineColors, type EngineColors } from './noSweatArrows';
 import { BoardReview } from './noSweatBoardReview';
+import { BookMoves, nextBookMove } from './noSweatBook';
 import { candidateWhiteCp, qualityLabels, stockfishWinrate } from './noSweatCandidateQuality';
 import { encodeHistory, legalUcis, policy, san, position, standardUci, type Candidate } from './noSweatCore';
 import { reviewClick, reviewMove } from './noSweatEvents';
 import { ReviewFish, type Review, type CandidateSearchOptions } from './noSweatFish';
 import { withMoveTooltip, type MoveTooltipDetails } from './noSweatMoveTooltip';
-import { OpeningLabel } from './noSweatOpening';
+import { loadOpenings, OpeningLabel } from './noSweatOpening';
 import { readEnginePreferences, type EnginePreferences } from './noSweatPreferences';
 import {
   ratingSamples as samples,
@@ -69,6 +71,15 @@ export class NoSweatAnalysis {
   private sideRedraw?: () => void;
   private sideHost?: HTMLElement;
   private opening?: OpeningLabel;
+  private readonly bookMoves = new BookMoves();
+  isBook(node: TreeNodeBase = this.ctrl.node): boolean {
+    const analysis = this.ctrl.mainlineAnalysis;
+    return this.bookMoves.has(node, this.ctrl.mainline, !!analysis && !analysis.partial);
+  }
+  jumpToBook(color: Color): void {
+    const node = nextBookMove(this.ctrl.mainline, color, this.ctrl.node.ply, n => this.isBook(n));
+    if (node) this.ctrl.jumpToMain(node.ply);
+  }
   mountOpening(element: HTMLElement): void {
     this.opening?.destroy();
     this.opening = new OpeningLabel(this.ctrl, element);
@@ -117,6 +128,12 @@ export class NoSweatAnalysis {
 
   constructor(readonly ctrl: AnalyseCtrl) {
     this.boardReview = new BoardReview(ctrl);
+    void loadOpenings()
+      .then(() => {
+        ctrl.setAutoShapes();
+        ctrl.redraw();
+      })
+      .catch(() => {});
     this.lab = new MaiaLab({
       snapshot: () =>
         this.enabled && this.analysisAllowed() && !document.hidden && !this.ctrl.threatMode()

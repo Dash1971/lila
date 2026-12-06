@@ -27,6 +27,7 @@ import { displayColumns } from 'lib/device';
 import { playable, fenToEpd, validUci, finished } from 'lib/game';
 import { plyColor } from 'lib/game/chess';
 import type { PromotionCtrl } from 'lib/game/promotion';
+import { bookGlyphs } from 'lib/nosweat/book';
 import { pubsub } from 'lib/pubsub';
 import { storedBooleanProp } from 'lib/storage';
 import { makeTree, treePath, treeOps, type TreeWrapper } from 'lib/tree';
@@ -500,7 +501,7 @@ export default class AnalyseCtrl implements CevalHandler {
   };
 
   jumpToGlyphSymbol(color: Color, symbol: string): void {
-    const node = nextGlyphSymbol(color, symbol, this.mainline, this.node.ply);
+    const node = nextGlyphSymbol(color, symbol, this.mainline, this.node.ply, n => !this.noSweat?.isBook(n));
     if (node) this.jumpToMain(node.ply);
     this.redraw();
   }
@@ -717,7 +718,8 @@ export default class AnalyseCtrl implements CevalHandler {
   }
 
   visibleGlyphs(node: TreeNode = this.node): Glyph[] {
-    return (node.glyphs ?? []).filter(glyph => !glyph.comp || this.settings.showMainlineAnalysis);
+    const glyphs = (node.glyphs ?? []).filter(glyph => !glyph.comp || this.settings.showMainlineAnalysis);
+    return this.settings.showMainlineAnalysis && this.noSweat?.isBook(node) ? bookGlyphs(glyphs) : glyphs;
   }
 
   reset(): void {

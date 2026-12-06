@@ -1,4 +1,5 @@
 import { plyOpponentColor, plyToTurn } from 'lib/game/chess';
+import { bookLabel } from 'lib/nosweat/book';
 import { renderComments, renderSan } from 'lib/nvui/render';
 import { path as treePath } from 'lib/tree/tree';
 import { enter, onInsert } from 'lib/view';
@@ -51,6 +52,7 @@ export function renderCurrentNode({
     i18n.site[plyOpponentColor(node.ply)],
     renderSan(node.san, node.uci, moveStyle.get()),
     renderLineIndex(ctrl),
+    ctrl.settings.showMainlineAnalysis && ctrl.noSweat?.isBook() && bookLabel(),
     !ctrl.retro && renderComments(node, moveStyle.get()),
   ]
     .filter(Boolean)

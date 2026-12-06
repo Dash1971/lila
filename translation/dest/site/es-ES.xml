@@ -1357,4 +1357,7 @@ Déjalo vacío para empezar las partidas desde la posición inicial habitual.</s
   <string name="muteAboutMaiaFrontendCredit">%1$s y su %2$s sirven de referencia para nuestra interfaz de análisis: Jugadas por nivel, colores de calidad de las jugadas, lógica de descripción de posiciones e inspiración para el Mapa de jugadas.</string>
   <string name="muteAboutMaiaFrontendSource">interfaz web de código abierto</string>
   <string name="mutePromotionCanceled">Promoción cancelada</string>
+    <string name="muteBook">De libro</string>
+    <string name="muteBookHelp">Una jugada conocida de la teoría de aperturas.</string>
+    <string name="muteBookCount">Siguiente jugada de libro (%1$s, %2$s)</string>
 </resources>

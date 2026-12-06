@@ -1070,4 +1070,7 @@ Leave empty to start games from the normal initial position.</string>
   <string name="preview">Preview</string>
   <string name="done">Done</string>
     <string name="muteLabAutomatic">Automatic</string>
+    <string name="muteBook">Book</string>
+    <string name="muteBookHelp">A known opening theory move.</string>
+    <string name="muteBookCount">Next Book move (%1$s, %2$s)</string>
 </resources>

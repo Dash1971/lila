@@ -11,10 +11,14 @@ export const nextGlyphSymbol = (
   symbol: string,
   mainline: TreeNode[],
   fromPly: Ply,
+  include: (node: TreeNode) => boolean = () => true,
 ): TreeNode | undefined =>
   mainline
     .map((_, i) => mainline[(fromPly - mainline[0].ply + i + 1) % mainline.length])
-    .find(n => n.ply % 2 === (color === 'white' ? 1 : 0) && n.glyphs?.some(g => g.symbol === symbol));
+    .find(
+      n =>
+        include(n) && n.ply % 2 === (color === 'white' ? 1 : 0) && n.glyphs?.some(g => g.symbol === symbol),
+    );
 
 export const evalSwings = (mainline: TreeNode[], nodeFilter: (node: TreeNode) => boolean): TreeNode[] =>
   mainline.slice(1).filter((curr, i) => {
