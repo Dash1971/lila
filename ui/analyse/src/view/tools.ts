@@ -12,6 +12,7 @@ import { renderNextChapter } from '@/study/nextChapter';
 import type * as studyDeps from '@/study/studyDeps';
 import { addChapterId, renderResult, type ViewContext } from '@/view/components';
 
+import { bookDetails } from '../noSweatBook';
 import { view as actionMenu } from './actionMenu';
 
 export function renderTools({ ctrl, deps, concealOf, allowVideo }: ViewContext, embeddedVideo?: LooseVNode) {
@@ -40,7 +41,11 @@ const renderMoveList = (ctrl: AnalyseCtrl, deps?: typeof studyDeps, concealOf?: 
     ctrl.study?.hideMoves()
       ? []
       : [
-          hl('div', [ctrl.treeView.render(concealOf), renderResult(ctrl)]),
+          hl('div', [
+            ctrl.settings.showMainlineAnalysis && ctrl.noSweat?.isBook() && bookDetails(ctrl.node),
+            ctrl.treeView.render(concealOf),
+            renderResult(ctrl),
+          ]),
           !ctrl.practice && !deps?.gbEdit.running(ctrl) && renderNextChapter(ctrl),
         ],
   );

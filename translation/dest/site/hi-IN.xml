@@ -1180,4 +1180,6 @@
   <string name="muteAboutMaiaFrontendCredit">%1$s और उसका %2$s हमारे विश्लेषण इंटरफ़ेस के लिए संदर्भ प्रदान करते हैं: रेटिंग के अनुसार चालें, चालों की गुणवत्ता के रंग, स्थिति के विवरण का तर्क और चालों के मानचित्र की प्रेरणा।</string>
   <string name="muteAboutMaiaFrontendSource">ओपन-सोर्स फ़्रंटएंड</string>
   <string name="mutePromotionCanceled">पदोन्नति रद्द कर दी गई</string>
+    <string name="muteBook">ओपनिंग सिद्धांत</string>
+    <string name="muteBookHelp">ओपनिंग सिद्धांत की एक ज्ञात चाल।</string>
 </resources>

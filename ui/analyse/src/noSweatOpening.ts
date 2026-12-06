@@ -8,7 +8,7 @@ import type AnalyseCtrl from './ctrl';
 
 export type OpeningEntry = readonly [epd: string, eco: string, name: string];
 let entries: Map<string, string> | undefined;
-let loading: Promise<void> | undefined;
+let loading: Promise<ReadonlyMap<string, string>> | undefined;
 
 export function openingEpd(fen: string): string | undefined {
   try {
@@ -25,15 +25,22 @@ export function identifyOpening(
   fens: readonly string[],
   table: ReadonlyMap<string, string>,
 ): string | undefined {
-  for (let i = fens.length - 1; i >= 0; i--) {
-    const epd = openingEpd(fens[i]);
-    const name = epd && table.get(epd);
-    if (name) return name;
-  }
-  return undefined;
+  const index = lastOpeningIndex(fens, table);
+  return index < 0 ? undefined : table.get(openingEpd(fens[index])!);
 }
 
-function loadOpenings(): Promise<void> {
+// Scan the complete reviewed line: intermediate theory positions may be absent.
+export function lastOpeningIndex(fens: readonly string[], table: ReadonlyMap<string, string>): number {
+  for (let i = fens.length - 1; i >= 0; i--) {
+    const epd = openingEpd(fens[i]);
+    if (epd && table.has(epd)) return i;
+  }
+  return -1;
+}
+
+export const openingTable = (): ReadonlyMap<string, string> | undefined => entries;
+
+export function loadOpenings(): Promise<ReadonlyMap<string, string>> {
   return (loading ??= fetch(site.asset.url('nosweat/openings.json'))
     .then(response => {
       if (!response.ok) throw new Error('Opening names unavailable');
@@ -41,6 +48,11 @@ function loadOpenings(): Promise<void> {
     })
     .then((rows: OpeningEntry[]) => {
       entries = new Map(rows.map(([epd, eco, name]) => [epd, `${eco} · ${name}`]));
+      return entries;
+    })
+    .catch(error => {
+      loading = undefined;
+      throw error;
     }));
 }
 

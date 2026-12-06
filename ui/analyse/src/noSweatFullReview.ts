@@ -66,6 +66,7 @@ export class FullGameClassifier {
     current: () => boolean,
     progress: (done: number, total: number, phase?: string) => void,
     quality: { depth: number; movetime: number } = gameReviewQualities[0],
+    bookPly = -1,
   ): Promise<Map<number, Annotation>> {
     const valid = () => {
       if (signal.aborted || !current()) throw new Error('Cancelled');
@@ -92,7 +93,12 @@ export class FullGameClassifier {
     for (let i = 1; i < nodes.length; i++) {
       valid();
       progress(i - 1, nodes.length - 1);
-      if (!nodes[i].uci || nodes[i].glyphs?.some(g => !g.comp && g.id >= 1 && g.id <= 6)) continue;
+      if (
+        nodes[i].ply <= bookPly ||
+        !nodes[i].uci ||
+        nodes[i].glyphs?.some(g => !g.comp && g.id >= 1 && g.id <= 6)
+      )
+        continue;
       const window = nodes.slice(Math.max(0, i - 2), i + 1);
       const windowReviews = reviews.slice(Math.max(0, i - 2), i + 1);
       const before = window[window.length - 2];
@@ -142,10 +148,14 @@ export class FullGameClassifier {
   }
 }
 
-export function classificationCounts(nodes: TreeNodeBase[], color: Color): number[] {
+export function classificationCounts(
+  nodes: TreeNodeBase[],
+  color: Color,
+  isBook: (node: TreeNodeBase) => boolean = () => false,
+): number[] {
   const counts = moveClasses.map(() => 0);
   for (const node of nodes) {
-    if (!node.uci || (node.ply % 2 === 1 ? 'white' : 'black') !== color) continue;
+    if (isBook(node) || !node.uci || (node.ply % 2 === 1 ? 'white' : 'black') !== color) continue;
     const category = moveClasses.findIndex(c => node.glyphs?.some(g => g.id === c.id));
     if (category !== -1) counts[category]++;
   }

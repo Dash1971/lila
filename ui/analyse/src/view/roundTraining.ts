@@ -84,8 +84,8 @@ const doRender = (ctrl: AnalyseCtrl): VNode => {
   if (ctrl.noSweat) {
     const metric = (value: number, suffix = '') => (Number.isFinite(value) ? `${value}${suffix}` : '—');
     const counts = {
-      white: classificationCounts(ctrl.mainline, 'white'),
-      black: classificationCounts(ctrl.mainline, 'black'),
+      white: classificationCounts(ctrl.mainline, 'white', n => !!ctrl.noSweat?.isBook?.(n)),
+      black: classificationCounts(ctrl.mainline, 'black', n => !!ctrl.noSweat?.isBook?.(n)),
     };
     return h('div.advice-summary.nosweat-summary', [
       h('table', [
@@ -212,7 +212,11 @@ export function render(ctrl: AnalyseCtrl): VNode | undefined {
   // don't cache until the analysis is complete!
   const buster = ctrl.mainlineAnalysis.partial ? Math.random() : '';
   let cacheKey = String(buster) + !!ctrl.retro + ctrl.bottomColor() + Boolean(ctrl.idbTree.hasLocalAnalysis);
-  if (ctrl.noSweat) cacheKey += JSON.stringify([ctrl.mainlineAnalysis, ctrl.mainline.map(n => n.glyphs)]);
+  if (ctrl.noSweat)
+    cacheKey += JSON.stringify([
+      ctrl.mainlineAnalysis,
+      ctrl.mainline.map(n => [n.glyphs, ctrl.noSweat?.isBook?.(n)]),
+    ]);
   if (ctrl.study) cacheKey += ctrl.study.data.chapter.id;
 
   return h('div.analyse__round-training', [

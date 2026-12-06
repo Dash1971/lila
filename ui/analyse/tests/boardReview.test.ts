@@ -102,6 +102,8 @@ test('switching tabs cannot silently cancel whole-game classifications; leaving 
     isCevalAllowed: () => true,
     ceval: { engines: { getEngine: () => ({ tech: 'NNUE', assets: {} }) } },
   } as unknown as AnalyseCtrl;
+  (site as any).asset = { url: (path: string) => path };
+  const openings = mock.method(globalThis, 'fetch', async () => new Response('[]'));
   const engine = new LocalAnalysisEngine(ctrl);
   const result = { localUpdate: { tree: structuredClone(nodes[0]), analysis: {} } } as LocalAnalysisResult;
   const hidden = Object.getOwnPropertyDescriptor(document, 'hidden');
@@ -118,6 +120,7 @@ test('switching tabs cannot silently cancel whole-game classifications; leaving 
     assert.equal(await engine.verifyBrilliants(result, () => {}), false);
   } finally {
     run.mock.restore();
+    openings.mock.restore();
     if (hidden) Object.defineProperty(document, 'hidden', hidden);
     else delete (document as any).hidden;
   }
