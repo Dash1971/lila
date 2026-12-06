@@ -119,7 +119,7 @@ cg-board square.nosweat-premove-dest { background:rgb(20 30 85 / .28); }
 .nosweat-summary td:nth-child(2) { white-space:nowrap; font-size:.95em; }
 .nosweat-summary-label { display:inline-grid; grid-template-columns:1.8em minmax(0,1fr); align-items:center; column-gap:.65em; width:10em; max-width:100%; text-align:left; }
 .nosweat-summary-symbol { text-align:center; font-weight:bold; }
-.nosweat-summary-book td:nth-child(2), .nosweat-summary-book button { color:light-dark(#826344, #d2ae87); }
+.nosweat-summary-book td:nth-child(2), .nosweat-summary-book button { color:#d5a47d; }
 .nosweat-summary td button { min-width:2em; padding:.15em; }
 .nosweat-summary .accuracy td { border-top:1px solid var(--c-border); padding-top:.5em; font-weight:bold; }
 .nosweat-summary > .button { margin-top:.7em; font-size:.85em; }

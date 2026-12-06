@@ -29,5 +29,5 @@ export const bookGlyphs = (glyphs: Glyph[]): Glyph[] => [
 // Same size and stack geometry as native Chessground annotation circles.
 export function bookSvg(stackedNumber: number): string {
   const x = 71 - (stackedNumber % 4) * 28;
-  return `<g transform="matrix(.4 0 0 .4 ${x} -12)"><circle cx="50" cy="50" r="50" fill="#78664c"/><path d="M50 29C40 23 29 23 18 27v45c11-4 22-4 32 2 10-6 21-6 32-2V27c-11-4-22-4-32 2Zm0 0v45" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g>`;
+  return `<g transform="matrix(.4 0 0 .4 ${x} -12)"><circle cx="50" cy="50" r="50" fill="#d5a47d"/><path d="M50 29C40 23 29 23 18 27v45c11-4 22-4 32 2 10-6 21-6 32-2V27c-11-4-22-4-32 2Zm0 0v45" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g>`;
 }
