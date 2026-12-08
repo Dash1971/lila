@@ -13,7 +13,6 @@ import {
   position,
   terminalScore,
 } from '../src/noSweatCore';
-import type { Review } from '../src/noSweatFish';
 import { SearchSnapshots } from '../src/noSweatSnapshots';
 const fixture = (name: string) =>
   JSON.parse(readFileSync(new URL('./fixtures/noSweat/' + name, import.meta.url), 'utf8'));
@@ -159,7 +158,7 @@ describe('Mute Chess native analysis extensions', () => {
     black.add('info depth 8 score mate 2 pv e7e5');
     assert.equal(black.completed?.lines[0].mate, -2);
   });
-  test('standout labels need corroboration of the whole decision window', () => {
+  test('Good uses the completed decision window without a second pass', () => {
     const before = {
       depth: 12,
       lines: [
@@ -167,55 +166,14 @@ describe('Mute Chess native analysis extensions', () => {
         { cp: -500, moves: ['d2d4'] },
       ],
     };
-    const afterScore = { depth: 12, lines: [{ cp: 200, moves: ['e7e5'] }] };
-    const reviews: Review[] = [{ current: before }, { current: afterScore }];
-    const input = { positions: [start, after(start, 'e2e4')], reviews, move: 'e2e4' };
-    assert.equal(classify(input).symbol, '');
-    assert.equal(classify(input).withheld, true);
-    reviews[0].previous = before;
-    reviews[1].previous = { depth: 11, lines: [{ cp: -600, moves: ['e7e5'] }] };
-    assert.equal(classify(input).symbol, '');
-    reviews[1].previous = afterScore;
+    const next = { depth: 12, lines: [{ cp: 200, moves: ['e7e5'] }] };
+    const input = {
+      positions: [start, after(start, 'e2e4')],
+      reviews: [{ current: before }, { current: next }],
+      move: 'e2e4',
+    };
     assert.equal(classify(input).symbol, '!');
     assert.equal(accuracy({ mate: 1 }, { mate: 1 }, 'white'), 100);
     assert.deepEqual(terminalScore('7k/6Q1/5K2/8/8/8/8/8 b - - 0 1'), { mate: 1 });
-  });
-  test('every mode rejects wrong-quality, shallow, contradictory and unstable-predecessor standout evidence', () => {
-    for (const depth of [12, 14, 16]) {
-      const snapshot = (cp: number, move: string, second?: number) => ({
-        depth,
-        lines: [{ cp, moves: [move] }, ...(second === undefined ? [] : [{ cp: second, moves: ['d7d5'] }])],
-      });
-      const prior = snapshot(0, 'e2e4');
-      const before = snapshot(-300, 'e7e5', 10);
-      const next = snapshot(-300, 'g1f3');
-      const quality = String(depth);
-      const reviews: Review[] = [
-        { current: prior, previous: snapshot(-300, 'e2e4'), quality },
-        { current: before, previous: before, quality },
-        { current: next, previous: next, quality },
-      ];
-      const positions = [start, after(start, 'e2e4'), after(after(start, 'e2e4'), 'e7e5')];
-      const input = { positions, reviews, move: 'e7e5' };
-      assert.equal(classify(input).provisional, '!');
-      assert.equal(classify(input).withheld, true, 'Good also depends on the predecessor');
-      reviews[0].previous = prior;
-      assert.equal(classify(input).symbol, '!');
-      reviews[2].quality = 'other';
-      assert.equal(classify(input).withheld, true);
-      reviews[2].quality = quality;
-      const confirmation = reviews.map(r => ({ ...r }));
-      confirmation[1] = { ...confirmation[1], current: { ...before, depth: depth - 1 } };
-      assert.equal(classify({ ...input, confirmation }).withheld, true);
-      confirmation[1] = { ...reviews[1], quality: 'other' };
-      assert.equal(classify({ ...input, confirmation }).withheld, true);
-      confirmation[1] = reviews[1];
-      confirmation[2] = { ...reviews[2], current: snapshot(300, 'g1f3') };
-      assert.equal(
-        classify({ ...input, confirmation }).withheld,
-        true,
-        'explicit whole-window counterevidence vetoes iterative stability',
-      );
-    }
   });
 });

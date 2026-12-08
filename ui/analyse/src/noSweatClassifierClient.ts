@@ -6,9 +6,6 @@ export class ClassifierClient {
   classify(input: ClassificationInput, signal: AbortSignal): Promise<ClassificationResult> {
     return this.request(input, signal);
   }
-  sacrifice(before: string, after: string, signal: AbortSignal): Promise<boolean> {
-    return this.request({ material: [before, after] }, signal);
-  }
   private request<T>(input: unknown, signal: AbortSignal): Promise<T> {
     if (signal.aborted) return Promise.reject(new Error('Cancelled'));
     if (this.cancel) return Promise.reject(new Error('Classifier is busy'));

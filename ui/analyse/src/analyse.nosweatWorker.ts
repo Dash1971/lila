@@ -1,4 +1,4 @@
-import { classify, naiveMaterial, isMuteSacrifice, type ClassificationInput } from './noSweatClassify';
+import { classify, naiveMaterial, type ClassificationInput } from './noSweatClassify';
 const material = new Map<string, number>();
 const evaluate = (fen: string): number => {
   if (material.has(fen)) return material.get(fen)!;
@@ -7,14 +7,9 @@ const evaluate = (fen: string): number => {
   if (material.size > 4000) material.delete(material.keys().next().value!);
   return value;
 };
-self.onmessage = (event: MessageEvent<ClassificationInput | { material: [string, string] }>) => {
+self.onmessage = (event: MessageEvent<ClassificationInput>) => {
   try {
-    self.postMessage({
-      result:
-        'material' in event.data
-          ? isMuteSacrifice(...event.data.material)
-          : classify({ ...event.data, policy: 'mute-brilliant-v8' }, evaluate),
-    });
+    self.postMessage({ result: classify(event.data, evaluate) });
   } catch (error) {
     self.postMessage({ error: String(error) });
   }

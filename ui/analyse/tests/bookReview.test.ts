@@ -93,7 +93,6 @@ test('fresh full review skips Book awards but retains the complete evidence wind
   );
   const classify = mock.fn(async () => ({
     symbol: '!!' as const,
-    withheld: false,
     accuracy: 100,
     cpLoss: 0,
     version: 'test',

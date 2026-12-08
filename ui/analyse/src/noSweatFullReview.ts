@@ -89,7 +89,6 @@ export class FullGameClassifier {
       });
       valid();
     }
-    let confirmationBudget = 6;
     for (let i = 1; i < nodes.length; i++) {
       valid();
       progress(i - 1, nodes.length - 1);
@@ -109,38 +108,9 @@ export class FullGameClassifier {
         reviews: windowReviews,
         move: standardUci(position(before.fen), move),
       };
-      let result = await this.deps.classify(input, signal);
+      const result = await this.deps.classify(input, signal);
       valid();
-      const provisional = result.provisional ?? result.symbol;
-      // A complete earlier-iteration window is already corroboration. Only an
-      // unsupported award consumes Mobile Maia's six-search check allowance.
-      if ((provisional === '!!' || provisional === '!') && result.withheld) {
-        // Both standout policies use prior-position evidence when available.
-        // Confirm the same complete window rather than dropping that context.
-        const start = Math.max(0, i - 2);
-        const cost = i - start + 1;
-        if (cost > confirmationBudget) continue;
-        confirmationBudget -= cost;
-        const confirmation: Review[] = [];
-        const confirmationSession = Symbol();
-        for (let n = start; n <= i; n++) {
-          valid();
-          confirmation.push({
-            ...(await this.deps.search(
-              nodes[n].fen,
-              signal,
-              quality.depth + 2,
-              quality.movetime,
-              confirmationSession,
-            )),
-            quality: reviews[n].quality,
-          });
-          valid();
-        }
-        result = await this.deps.classify({ ...input, confirmation }, signal);
-        valid();
-      }
-      if (!result.withheld) results.set(nodes[i].ply, result.symbol);
+      results.set(nodes[i].ply, result.symbol);
     }
     valid();
     progress(nodes.length - 1, nodes.length - 1);
