@@ -11,10 +11,14 @@ import {
 } from '../src/noSweatBrilliantExchange';
 import {
   classify,
+  annotation,
+  isSacrifice,
+  accuracy,
+  normalized,
   muteBrilliantSource,
-  selectiveBrilliantSource,
   type ClassificationInput,
 } from '../src/noSweatClassify';
+import { position } from '../src/noSweatCore';
 
 interface Case {
   key: string;
@@ -58,18 +62,34 @@ test('the installed model is the published artifact and reproduces the reference
 test('the review window decides Brilliant from one completed window and leaves other judgments alone', () => {
   for (const c of cases) {
     const result = classify(c.input);
-    const ec = classify({ ...c.input, policy: 'en-croissant' });
+    const n = c.input.reviews.length;
+    const before = c.input.reviews[n - 2].current;
+    const after = c.input.reviews[n - 1].current;
+    const color = position(c.input.positions[n - 2]).turn;
+    const ec = annotation(
+      c.input.reviews[n - 3]?.current.lines[0],
+      before,
+      after.lines[0],
+      color,
+      c.input.move,
+      isSacrifice(c.input.positions[n - 2], c.input.positions[n - 1]),
+    );
     assert.equal(result.symbol === '!!', c.expected, `${c.key} ${c.san}`);
     assert.equal(result.version, muteBrilliantSource);
     assert.equal(
       result.accuracy,
-      ec.accuracy,
+      accuracy(before.lines[0], after.lines[0], color),
       'native score meaning is independent of Brilliant eligibility',
     );
-    assert.equal(result.cpLoss, ec.cpLoss);
-    if (c.expected) assert.equal(result.withheld, false, 'no second window is required');
-    else if (ec.symbol === '??' || ec.symbol === '?' || ec.symbol === '?!')
-      assert.equal(result.symbol, ec.symbol, 'ordinary error judgments keep their meaning');
+    assert.equal(
+      result.cpLoss,
+      Math.max(0, normalized(before.lines[0], color) - normalized(after.lines[0], color)),
+    );
+    assert.equal(
+      result.symbol,
+      c.expected ? '!!' : ec === '!!' ? '!?' : ec,
+      `${c.key}: only OBF can replace the EC mark`,
+    );
     const reviews = c.input.reviews;
     const decision = evaluateBrilliantExchange(
       c.input.positions,
@@ -115,13 +135,70 @@ test('moves that leave nothing capturable are never candidates, and bad input ca
   assert.throws(() => classify({ ...broken, reviews: broken.reviews.slice(-2) }));
 });
 
-test('earlier policies are unchanged', () => {
-  const selective = JSON.parse(
-    readFileSync(new URL('./fixtures/noSweat/brilliant-v5.json', import.meta.url), 'utf8'),
-  ).cases;
-  for (const c of selective) {
-    const result = classify(c.input);
-    assert.equal(result.symbol === '!!', c.expected_forest, `${c.key} ${c.san}`);
-    assert.equal(result.version, selectiveBrilliantSource);
-  }
+test('EC sacrifice labels survive without the removed piece-offer gate, and unconfirmed EC Brilliant becomes Interesting', () => {
+  const examples = JSON.parse(
+    readFileSync(new URL('./fixtures/noSweat/stockfish18-fast.json', import.meta.url), 'utf8'),
+  );
+  const game = examples.runs.find((g: any) => g.name === 'byrne-fischer-1956');
+  const window = (ply: number): ClassificationInput => ({
+    positions: game.positions.slice(ply - 2, ply + 1),
+    reviews: game.scores.slice(ply - 2, ply + 1).map((s: any) => ({
+      current: {
+        depth: s.depth,
+        lines: s.lines.map((l: any) => ({
+          ...(l.mate === null ? { cp: l.cp } : { mate: l.mate }),
+          moves: l.moves,
+        })),
+      },
+    })),
+    move: game.moves[ply - 1],
+  });
+  const qa3 = window(23);
+  assert.equal(isSacrifice(qa3.positions[1], qa3.positions[2]), true);
+  assert.equal(
+    evaluateBrilliantExchange(
+      qa3.positions,
+      qa3.reviews[1].current.lines,
+      qa3.reviews[2].current.lines,
+      qa3.move,
+    ).candidate,
+    false,
+  );
+  assert.equal(classify(qa3).symbol, '!?', 'EC Interesting does not require an OBF piece offer');
+  const ne2 = window(38);
+  assert.equal(classify(ne2).symbol, '!?', 'EC Brilliant falls back when OBF does not award');
+  // A controlled losing-score boundary on the same legal sacrifice: no extra -200cp fallback gate.
+  ne2.reviews[1].current.lines[0].cp = 260;
+  ne2.reviews[1].current.lines[1].cp = 700;
+  ne2.reviews[2].current.lines[0].cp = 250;
+  assert.equal(
+    annotation(
+      ne2.reviews[0].current.lines[0],
+      ne2.reviews[1].current,
+      ne2.reviews[2].current.lines[0],
+      'black',
+      ne2.move,
+      true,
+    ),
+    '!!',
+  );
+  assert.equal(classify(ne2).symbol, '!?');
+});
+
+test('OBF can award Brilliant even when EC marks the move as an inaccuracy', () => {
+  const c = cases.find(c => c.key === '178103271399:41')!;
+  assert.equal(c.san, 'Bxh6');
+  const n = c.input.reviews.length;
+  assert.equal(
+    annotation(
+      c.input.reviews[n - 3]?.current.lines[0],
+      c.input.reviews[n - 2].current,
+      c.input.reviews[n - 1].current.lines[0],
+      position(c.input.positions[n - 2]).turn,
+      c.input.move,
+      isSacrifice(c.input.positions[n - 2], c.input.positions[n - 1]),
+    ),
+    '?!',
+  );
+  assert.equal(classify(c.input).symbol, '!!');
 });

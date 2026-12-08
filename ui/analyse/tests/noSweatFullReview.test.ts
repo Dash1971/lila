@@ -3,10 +3,8 @@ import { describe, test } from 'node:test';
 
 import { engineArrows, engineShapes, engineColors } from '../src/noSweatArrows';
 import { ClassifierClient } from '../src/noSweatClassifierClient';
-import { classify, type ClassificationResult } from '../src/noSweatClassify';
-import { after } from '../src/noSweatCore';
+import { type ClassificationResult } from '../src/noSweatClassify';
 import { reviewClick } from '../src/noSweatEvents';
-import type { Review } from '../src/noSweatFish';
 import { readEnginePreferences } from '../src/noSweatPreferences';
 import pgnImport from '../src/pgnImport';
 const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -14,7 +12,6 @@ const result = (overrides: Partial<ClassificationResult> = {}): ClassificationRe
   symbol: '',
   accuracy: 100,
   cpLoss: 0,
-  withheld: false,
   version: 'test',
   ...overrides,
 });
@@ -174,36 +171,6 @@ describe('Native analysis extensions', () => {
     assert.equal(invalid.model, '5m');
     assert.equal(invalid.selfElo, 1500);
     assert.equal(invalid.history, true);
-  });
-  test('explicit whole-window confirmation can veto an apparently stable standout', () => {
-    const before = {
-      depth: 12,
-      lines: [
-        { cp: 200, moves: ['e2e4'] },
-        { cp: -500, moves: ['d2d4'] },
-      ],
-    };
-    const next = { depth: 12, lines: [{ cp: 200, moves: ['e7e5'] }] };
-    const reviews: Review[] = [
-      { current: before, previous: before, quality: 'fast' },
-      { current: next, previous: next, quality: 'fast' },
-    ];
-    const base = { positions: [start, after(start, 'e2e4')], reviews, move: 'e2e4' };
-    assert.equal(classify(base).symbol, '!');
-    assert.equal(
-      classify({
-        ...base,
-        confirmation: [
-          reviews[0],
-          { ...reviews[1], current: { depth: 14, lines: [{ cp: -600, moves: ['e7e5'] }] } },
-        ],
-      }).symbol,
-      '',
-    );
-    assert.equal(
-      classify({ ...base, confirmation: reviews.map(r => ({ ...r, quality: 'thorough' })) }).withheld,
-      true,
-    );
   });
   test('classifier ownership rejects cancellation and isolates a stale worker from the next job', async () => {
     class FakeWorker {
