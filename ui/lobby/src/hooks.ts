@@ -2,18 +2,14 @@ import type { Hook, Sort } from './interfaces';
 
 export default class LobbyHooks {
   hooks: Hook[] = [];
-  stepHooks: Hook[] = [];
+  stepHooks: Hook[] = []; // hooks currently on display in the list
+  stepping = false;
   myIds: Set<string> = new Set();
-
-  constructor(hooks: Hook[]) {
-    this.hooks = hooks;
-  }
 
   count = () => this.hooks.length;
 
   init = (hook: Hook) => {
     hook.action = this.myIds.has(hook.id) ? 'cancel' : 'join';
-    hook.variant = hook.variant || 'standard';
   };
 
   initAll = () => {

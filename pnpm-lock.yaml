@@ -250,7 +250,7 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       fast-xml-parser:
-        specifier: 5.12.1
+        specifier: ^5.12.1
         version: 5.12.1
       mongodb:
         specifier: 6.16.0
@@ -714,6 +714,9 @@ importers:
 
   ui/storm:
     dependencies:
+      keyboard-move:
+        specifier: workspace:*
+        version: link:../keyboardMove
       lib:
         specifier: workspace:*
         version: link:../lib

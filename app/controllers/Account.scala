@@ -22,6 +22,8 @@ final class Account(
 
   private given (using Context): Option[ValidReferrer] = env.web.referrerRedirect.fromQueryParam
 
+  import env.security.passwordLimit.hasher as hasherLimit
+
   def username = Auth { _ ?=> me ?=>
     Ok.page:
       pages.username(me, env.user.forms.usernameOf(me))
@@ -150,7 +152,7 @@ final class Account(
   }
 
   def passwdApply = AuthBody { ctx ?=> me ?=>
-    auth.HasherRateLimit:
+    hasherLimit(rateLimited):
       env.security.forms.passwdChange.flatMap: form =>
         FormFuResult(form)(err => renderPage(pages.password(err))): data =>
           val newPass = ClearPassword(data.newPasswd1)
@@ -192,7 +194,7 @@ final class Account(
     views.auth.checkYourEmail(lila.security.EmailConfirm.cookie.get(ctx.req).map(_.email))
 
   def emailApply = AuthBody { ctx ?=> me ?=>
-    auth.HasherRateLimit:
+    hasherLimit(rateLimited):
       for
         _ <- env.security.forms.preloadEmailDns()
         form <- emailForm
@@ -250,7 +252,7 @@ final class Account(
   }
 
   def setupTwoFactor = AuthBody { ctx ?=> me ?=>
-    auth.HasherRateLimit:
+    hasherLimit(rateLimited):
       env.security.forms.setupTwoFactor.flatMap: form =>
         FormFuResult(form)(err => renderPage(views.account.twoFactor.setup(err))): data =>
           for
@@ -260,7 +262,7 @@ final class Account(
   }
 
   def disableTwoFactor = AuthBody { ctx ?=> me ?=>
-    auth.HasherRateLimit:
+    hasherLimit(rateLimited):
       env.security.forms.disableTwoFactor.flatMap: form =>
         FormFuResult(form)(err => renderPage(views.account.twoFactor.disable(err))): _ =>
           env.user.repo.disableTwoFactor(me).inject(Redirect(routes.Account.twoFactor).flashSuccess)
@@ -276,7 +278,7 @@ final class Account(
 
   def closeConfirm = AuthOrScopedBody(_.Web.Mobile) { ctx ?=> me ?=>
     NotManaged:
-      auth.HasherRateLimit:
+      hasherLimit(rateLimited):
         env.security.forms.closeAccount.flatMap: form =>
           def doClose(forever: Boolean) = env.api.accountTermination.disable(me.value, forever = forever)
           negotiate(
@@ -297,7 +299,7 @@ final class Account(
 
   def deleteConfirm = AuthOrScopedBody(_.Web.Mobile) { ctx ?=> me ?=>
     NotManaged:
-      auth.HasherRateLimit:
+      hasherLimit(rateLimited):
         env.security.forms.deleteAccount.flatMap: form =>
           def doDelete = env.api.accountTermination.scheduleDelete(me.value)
           negotiate(
