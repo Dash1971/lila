@@ -6,6 +6,7 @@ import { randomId } from 'lib/algo';
 import type { CustomCeval } from 'lib/ceval/types';
 import { storage } from 'lib/storage';
 import { mainlineNodeList, structuredCloneLite } from 'lib/tree/ops';
+import * as treePath from 'lib/tree/path';
 import type { ClientEval, Glyph, TreeNodeLite, TreePath } from 'lib/tree/types';
 
 import AnalyseCtrl from '../ctrl';
@@ -46,7 +47,10 @@ export class LocalAnalysisEngine {
   private finishNode: (error?: 'cancelled') => void = () => {};
 
   constructor(private readonly ctrl: AnalyseCtrl) {
-    this.nodes = mainlineNodeList(structuredCloneLite(this.ctrl.tree.root));
+    const mainline = mainlineNodeList(structuredCloneLite(this.ctrl.tree.root));
+    // moves added after the end of the game are not part of it
+    const gamePath = this.ctrl.gamePath;
+    this.nodes = gamePath === undefined ? mainline : mainline.slice(0, treePath.size(gamePath) + 1);
     this.nodeIndex = this.nodes.length - 1;
     for (const [i, node] of this.nodes.entries()) {
       if (node.glyphs?.some(g => !g.comp && g.id >= 1 && g.id <= 6))
@@ -99,9 +103,18 @@ export class LocalAnalysisEngine {
     }
   }
 
+  private get currentMainline(): TreeNodeLite[] {
+    const gamePath = this.ctrl.gamePath;
+    return gamePath === undefined
+      ? this.ctrl.mainline
+      : this.ctrl.mainline.slice(0, treePath.size(gamePath) + 1);
+  }
+
   get isCurrent(): boolean {
     return (
-      !this.ctrl.synthetic || !!this.ctrl.study || mainlineKey(this.nodes) === mainlineKey(this.ctrl.mainline)
+      !this.ctrl.synthetic ||
+      !!this.ctrl.study ||
+      mainlineKey(this.nodes) === mainlineKey(this.currentMainline)
     );
   }
 
@@ -111,7 +124,7 @@ export class LocalAnalysisEngine {
   ): Promise<boolean> {
     const nodes = mainlineNodeList(result.localUpdate.tree);
     const key = mainlineKey(nodes);
-    const current = () => this.ctrl.isCevalAllowed() && key === mainlineKey(this.ctrl.mainline);
+    const current = () => this.ctrl.isCevalAllowed() && key === mainlineKey(this.currentMainline);
     const abort = (this.brilliantAbort = new AbortController());
     const selected = this.ctrl.ceval.engines.getEngine({ id: result.engineId });
     if (!selected || selected.tech === 'EXTERNAL') throw new Error('Classification engine unavailable');
@@ -304,7 +317,7 @@ export class LocalAnalysisEngine {
           engine,
         },
       },
-      serverDocument,
+      serverDocument: withServerEngine,
       engineId,
     };
   }

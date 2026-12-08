@@ -336,3 +336,89 @@ test('separate native Import and Export tabs preserve drafts and export only the
   patch(native, hl('div'));
   nativeRoot.remove();
 });
+
+test('saved-game review ignores appended analysis moves without cancelling its Maia classifications', async () => {
+  const nodes = makeLine();
+  nodes[1].fen = after(fen, 'e2e4');
+  nodes[1].children = [
+    { id: 'cd', ply: 2, uci: 'e7e5', fen: after(nodes[1].fen, 'e7e5'), children: [] } as any,
+  ];
+  const ctrl = {
+    noSweat: {},
+    synthetic: false,
+    gamePath: 'ab',
+    mainline: [...nodes, nodes[1].children[0]],
+    tree: { root: nodes[0] },
+    isCevalAllowed: () => true,
+    ceval: { engines: { getEngine: () => ({ tech: 'NNUE', assets: {} }) } },
+  } as unknown as AnalyseCtrl;
+  const engine = new LocalAnalysisEngine(ctrl);
+  const reviewed = (engine as any).nodes;
+  assert.deepEqual(
+    reviewed.map((n: any) => n.ply),
+    [0, 1],
+  );
+  assert.deepEqual(reviewed[1].children, [], 'appended analysis is not part of the reviewed game');
+  const fetch = mock.method(globalThis, 'fetch', async () => new Response('[]'));
+  const run = mock.method(FullGameClassifier.prototype, 'run', async (line, _signal, current) => {
+    assert.deepEqual(
+      line.map(n => n.ply),
+      [0, 1],
+    );
+    assert.equal(current(), true, 'a later analysis move cannot cancel a valid game review');
+    return new Map();
+  });
+  try {
+    const result = { localUpdate: { tree: reviewed[0], analysis: {} } } as LocalAnalysisResult;
+    assert.equal(await engine.verifyBrilliants(result, () => {}), true);
+    ctrl.mainline[1] = { ...ctrl.mainline[1], uci: 'd2d4' };
+    assert.equal(
+      await engine.verifyBrilliants(result, () => {}),
+      false,
+      'changes inside the game still cancel',
+    );
+    assert.equal(run.mock.callCount(), 1);
+  } finally {
+    run.mock.restore();
+    fetch.mock.restore();
+  }
+});
+
+test('native review persistence retains upstream engine metadata and the Mute classification engine identity', async () => {
+  const nodes = makeLine();
+  nodes[1].fen = after(fen, 'e2e4');
+  const ctrl = {
+    noSweat: {},
+    synthetic: true,
+    mainline: nodes,
+    tree: { root: nodes[0] },
+    variantKey: 'standard',
+    idbTree: { id: 'synthetic' },
+    ceval: {
+      engineVersion: 19,
+      search: { by: { nodes: 1000 } },
+      engines: { active: () => ({ id: 'sf19' }) },
+    },
+  } as unknown as AnalyseCtrl;
+  const engine = new LocalAnalysisEngine(ctrl);
+  const reviewed = (engine as any).nodes;
+  reviewed[0].eval = { cp: 30, pvs: [{ cp: 30, moves: 'e2e4' }] };
+  reviewed[1].eval = { cp: 20, pvs: [{ cp: 20, moves: 'e7e5' }] };
+  const fetch = mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(JSON.stringify({ moves: [{}], summary: { white: {}, black: {} } })),
+  );
+  try {
+    const result = await (engine as any).review({});
+    assert.equal(result.engineId, 'sf19');
+    assert.deepEqual(result.serverDocument.engine, {
+      nodesPerMove: 1000,
+      version: 19,
+      engineVersion: 19,
+      id: 'sf19',
+    });
+  } finally {
+    fetch.mock.restore();
+  }
+});

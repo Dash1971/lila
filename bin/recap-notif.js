@@ -1,0 +1,190 @@
+#!/usr/bin/env node
+
+import { MongoClient } from 'mongodb';
+import { randomInt } from 'node:crypto';
+
+const year = 2026;
+const activityDayThousand = 6;
+const batchSize = 500;
+const dry = false;
+
+const oauthToken = process.env.OAUTH_TOKEN;
+if (!dry && !oauthToken) {
+  console.error('OAUTH_TOKEN env var is required to send notifications');
+  process.exit(1);
+}
+
+const sec = new MongoClient(
+  'mongodb://127.0.0.1:27117/lichess?directConnection=true&serverSelectionTimeoutMS=2000&appName=recap-notif',
+);
+const yolo = new MongoClient(
+  'mongodb://127.0.0.1:27119/lichess?directConnection=true&serverSelectionTimeoutMS=2000&appName=recap-notif',
+);
+const pri = new MongoClient(
+  'mongodb://127.0.0.1:27917/lichess?directConnection=true&serverSelectionTimeoutMS=2000&appName=recap-notif',
+);
+await sec.connect();
+await yolo.connect();
+await pri.connect();
+const colls = {
+  recap_report: sec.db().collection('recap_report'),
+  notify: sec.db().collection('notify'),
+  notifyPri: pri.db().collection('notify'),
+  user_perf: sec.db().collection('user_perf'),
+  user4: sec.db().collection('user4'),
+  device: sec.db().collection('push_device'),
+  unifiedpush: sec.db().collection('push_unifiedpush'),
+  activity: yolo.db().collection('activity2'),
+  config: sec.db().collection('tmp_stuff'),
+};
+
+let countAll = 0;
+let countSent = 0;
+let countPush = 0;
+let lastPrinted = 0;
+
+let hasRecap = new Set();
+async function reloadHasRecap() {
+  console.log('Loading existing recaps...');
+  const ids = await colls.recap_report.distinct('_id');
+  hasRecap = new Set(ids);
+  console.log('Loaded ' + hasRecap.size + ' recaps');
+}
+await reloadHasRecap();
+setInterval(reloadHasRecap, 1000 * 60 * 10);
+
+const unifiedPushIds = new Set(await colls.unifiedpush.distinct('userId', {}));
+console.log('Found ' + unifiedPushIds.size + ' unified push users');
+
+const hasActivity = async userIds => {
+  // `_id: 'thibault:6183'` activity ID is <username>:<day since lichess epoch> (2020-01-01)
+  const regexes = userIds.map(uid => new RegExp(`^${uid}:${activityDayThousand}`));
+  const found = await colls.activity
+    .aggregate([
+      {
+        $match: {
+          _id: { $in: regexes },
+          $or: [{ g: { $exists: 1 } }, { z: { $exists: 1 } }], // games or puzzles
+        },
+      },
+      {
+        $project: {
+          _id: { $first: { $split: ['$_id', ':'] } },
+        },
+      },
+      { $group: { _id: null, ids: { $addToSet: '$_id' } } },
+    ])
+    .next();
+  const ids = found?.ids || [];
+  return new Set(ids);
+};
+
+// only keeps users that don't yet have a recap notification for the year
+// and don't have yet loaded their recap from another link
+const filterNewUsers = async users => {
+  const noRecap = users.filter(u => !hasRecap.has(u._id));
+  const hasNotif = new Set(
+    await colls.notify.distinct('notifies', {
+      notifies: { $in: noRecap.map(u => u._id) },
+      'content.type': 'recap',
+      'content.year': year,
+    }),
+  );
+  const active = await hasActivity(noRecap.map(u => u._id));
+  return noRecap.filter(u => !hasNotif.has(u._id) && active.has(u._id));
+};
+
+const hasPushDevice = async userIds => {
+  const firebase = await colls.device.distinct('userId', { userId: { $in: userIds }, platform: 'firebase' });
+  return new Set(firebase).union(unifiedPushIds);
+};
+
+const idChars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const newNotifId = () => Array.from({ length: 8 }, () => idChars[randomInt(idChars.length)]).join('');
+
+function* group(size) {
+  let batch = [];
+  while (true) {
+    const element = yield;
+    if (!element) {
+      yield batch;
+      return;
+    }
+    batch.push(element);
+    if (batch.length >= size) {
+      let element = yield batch;
+      batch = [element];
+    }
+  }
+}
+
+async function sendToUser(user, andPush) {
+  if (andPush) {
+    const command = `push recap ${user._id} ${year}`;
+    if (!dry) {
+      const res = await fetch(`https://lichess.org/run/cli`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${oauthToken}` },
+        body: command,
+      });
+      if (!res.ok) {
+        console.error(`Failed to notify "${command}" ${res.status} ${res.statusText}`);
+        return;
+      }
+    }
+    countPush++;
+  }
+  if (!dry)
+    await colls.notifyPri.insertOne({
+      _id: newNotifId(),
+      notifies: user._id,
+      content: {
+        type: 'recap',
+        year,
+      },
+      read: false,
+      createdAt: new Date(),
+    });
+  countSent++;
+}
+
+async function sendToRandomOfflinePlayers() {
+  const grouper = group(batchSize);
+  grouper.next();
+  const process = async user => {
+    if (user) countAll++;
+    const batch = grouper.next(user).value;
+    if (batch) {
+      const newUsers = await filterNewUsers(batch);
+      const pushIds = await hasPushDevice(newUsers.map(u => u._id));
+      for (const u of newUsers) await sendToUser(u, pushIds.has(u._id));
+      const delay = (await colls.config.findOne({ _id: 'recap-notif-delay' })).v;
+      if (user && countAll % 100 === 0) {
+        console.log(
+          `${user.createdAt.toLocaleDateString('fr')} + ${countSent - lastPrinted} = S:${countSent},P:${countPush} / ${countAll} (d:${delay}) https://lichess.org/@/${user._id}`,
+        );
+        lastPrinted = countSent;
+      }
+      if (delay) await new Promise(r => setTimeout(r, Math.round(delay * newUsers.length)));
+    }
+  };
+  const userCursor = colls.user4.find({
+    // _id: { $in: ['thibault'] },
+    enabled: true,
+    createdAt: { $lt: new Date(year, 9, 1) },
+    seenAt: {
+      $gt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 30 * 6),
+      // $lt: new Date(Date.now() - 1000 * 60 * 20), // avoid the lila notif cache!
+    },
+    marks: { $nin: ['boost', 'engine', 'troll'] },
+  });
+  for await (const user of userCursor) await process(user);
+  await process(); // flush the generator
+}
+
+await sendToRandomOfflinePlayers();
+
+console.log('Dry : ' + dry);
+console.log('Scan: ' + countAll);
+console.log('Sent: ' + countSent);
+console.log('Push: ' + countPush);
