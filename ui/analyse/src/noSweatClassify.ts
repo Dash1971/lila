@@ -129,7 +129,13 @@ export function classify(input: ClassificationInput, evaluateMaterial = naiveMat
   }
   const original = annotation(previous?.lines[0], before, after.lines[0], color, move, sacrifice);
   return {
-    symbol: brilliant ? '!!' : original === '!!' ? '!?' : original,
+    symbol: brilliant
+      ? '!!'
+      : original === '!!'
+        ? normalized(after.lines[0], color) > -200
+          ? '!?'
+          : ''
+        : original,
     accuracy: accuracy(before.lines[0], after.lines[0], color),
     cpLoss: Math.max(0, normalized(before.lines[0], color) - normalized(after.lines[0], color)),
     version: muteBrilliantSource,

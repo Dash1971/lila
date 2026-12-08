@@ -87,7 +87,7 @@ test('the review window decides Brilliant from one completed window and leaves o
     );
     assert.equal(
       result.symbol,
-      c.expected ? '!!' : ec === '!!' ? '!?' : ec,
+      c.expected ? '!!' : ec === '!!' ? (normalized(after.lines[0], color) > -200 ? '!?' : '') : ec,
       `${c.key}: only OBF can replace the EC mark`,
     );
     const reviews = c.input.reviews;
@@ -167,22 +167,59 @@ test('EC sacrifice labels survive without the removed piece-offer gate, and unco
   assert.equal(classify(qa3).symbol, '!?', 'EC Interesting does not require an OBF piece offer');
   const ne2 = window(38);
   assert.equal(classify(ne2).symbol, '!?', 'EC Brilliant falls back when OBF does not award');
-  // A controlled losing-score boundary on the same legal sacrifice: no extra -200cp fallback gate.
-  ne2.reviews[1].current.lines[0].cp = 260;
-  ne2.reviews[1].current.lines[1].cp = 700;
-  ne2.reviews[2].current.lines[0].cp = 250;
-  assert.equal(
-    annotation(
-      ne2.reviews[0].current.lines[0],
-      ne2.reviews[1].current,
-      ne2.reviews[2].current.lines[0],
-      'black',
-      ne2.move,
-      true,
-    ),
-    '!!',
-  );
-  assert.equal(classify(ne2).symbol, '!?');
+  // Controlled scores on this legal sacrifice test the mover-relative cutoff,
+  // including the exact boundary, for both colors. OBF sees no qualifying offer.
+  for (const color of ['black', 'white'] as const) {
+    const input = structuredClone(ne2);
+    if (color === 'white')
+      input.positions = input.positions.map(fen => {
+        const parts = fen.split(' ');
+        parts[0] = parts[0]
+          .split('/')
+          .reverse()
+          .map(rank =>
+            rank.replace(/[a-zA-Z]/g, piece =>
+              piece === piece.toUpperCase() ? piece.toLowerCase() : piece.toUpperCase(),
+            ),
+          )
+          .join('/');
+        parts[1] = parts[1] === 'w' ? 'b' : 'w';
+        return parts.join(' ');
+      });
+    const flipUci = (move: string) =>
+      color === 'black' ? move : move.replace(/[1-8]/g, rank => String(9 - Number(rank)));
+    input.move = flipUci(input.move);
+    for (const review of input.reviews)
+      for (const line of review.current.lines) line.moves = line.moves.map(flipUci);
+    const sign = color === 'white' ? 1 : -1;
+    for (const cp of [-201, -200, -199, 0]) {
+      input.reviews[1].current.lines[0].cp = sign * (cp - 10);
+      input.reviews[1].current.lines[1].cp = sign * -700;
+      input.reviews[2].current.lines[0].cp = sign * cp;
+      assert.equal(
+        annotation(
+          input.reviews[0].current.lines[0],
+          input.reviews[1].current,
+          input.reviews[2].current.lines[0],
+          color,
+          input.move,
+          isSacrifice(input.positions[1], input.positions[2]),
+        ),
+        '!!',
+        `${color} ${cp}: original EC Brilliant`,
+      );
+      assert.equal(
+        evaluateBrilliantExchange(
+          input.positions,
+          input.reviews[1].current.lines,
+          input.reviews[2].current.lines,
+          input.move,
+        ).brilliant,
+        false,
+      );
+      assert.equal(classify(input).symbol, cp > -200 ? '!?' : '', `${color} ${cp}`);
+    }
+  }
 });
 
 test('OBF can award Brilliant even when EC marks the move as an inaccuracy', () => {
