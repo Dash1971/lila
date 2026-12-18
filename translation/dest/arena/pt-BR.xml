@@ -89,4 +89,8 @@ Por exemplo, uma média de classificação de 3% significa que você normalmente
   <string name="berserkRate">Taxa Berserk</string>
   <string name="leaguesAndStreamerBattles">Ligas &amp; Batalhas de Streamers</string>
   <string name="allowBotAccounts">Permitir contas de bots</string>
+  <string name="monthly">Mensal</string>
+  <string name="weekly">Semanal</string>
+  <string name="daily">Diária</string>
+  <string name="marathon">Maratona</string>
 </resources>
