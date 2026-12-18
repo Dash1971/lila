@@ -121,8 +121,9 @@ case class StripeCharge(
     id: StripeChargeId,
     amount: StripeAmount,
     currency: Currency,
-    customer: StripeCustomerId,
+    customer: Option[StripeCustomerId],
     billing_details: Option[StripeCharge.BillingDetails],
+    description: Option[String],
     metadata: Map[String, String]
 ):
   def country = billing_details.flatMap(_.address).flatMap(_.country)
@@ -221,6 +222,7 @@ case class PayPalEvent(id: PayPalEventId, event_type: String, resource_type: Str
   def tpe = event_type
   def resourceTpe = resource_type
   def resourceId = resource.str("id")
+  def showResource = play.api.libs.json.Json.stringify(resource).take(2000)
 
 case class PayPalPlanId(value: String) extends AnyVal with StringValue
 case class PayPalPlan(id: PayPalPlanId, name: String, status: String, billing_cycles: JsArray):

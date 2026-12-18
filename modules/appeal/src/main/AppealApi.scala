@@ -37,8 +37,6 @@ final class AppealApi(
         val appeal = prev.post(data.text, me, appeals.muted)
         coll.update.one(bid(appeal.id), appeal).inject(appeal)
 
-  def withdraw(appeal: Appeal): Funit = update(appeal.withdraw).void
-
   def modReply(text: String, prev: Appeal)(using me: MyId) =
     val appeal = prev.post(text, me, muted = false)
     for _ <- coll.update.one(bid(appeal.id), appeal) yield appeal
@@ -144,6 +142,24 @@ final class AppealApi(
 
   def snooze(appealId: AppealId, duration: String)(using mod: Me): Unit =
     snoozer.set(Appeal.SnoozeKey(mod.userId, appealId), duration)
+
+  def countByMods(mods: Set[UserId], from: Instant, to: Option[Instant]): Fu[Map[UserId, Int]] =
+    coll
+      .aggregateList(mods.size, _.sec): framework =>
+        import framework.*
+        Project(bdoc("msgs.by" -> 1, "msgs.at" -> 1, "_id" -> 0)) -> List(
+          Unwind("msgs"),
+          Match(bdoc("msgs.by".in(mods), "msgs.at".inRange(from, to))),
+          ReplaceRootField("msgs"),
+          PipelineOperator(bdoc("$sortByCount" -> s"$$by"))
+        )
+      .map: docs =>
+        for
+          doc <- docs
+          modId <- doc.getAsOpt[UserId]("_id")
+          count <- doc.int("count")
+        yield modId -> count
+      .map(_.toMap)
 
   private[appeal] def reopenPausedAppeals(): Funit = for
     appeals <- coll.list[Appeal]("closedUntil".lt(nowInstant), 20)

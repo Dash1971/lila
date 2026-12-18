@@ -8,8 +8,24 @@ import lila.core.i18n.I18nKey.appeal as trans
 
 object AppealTopicApi:
 
-  val irrelevant = Set(AppealTopic.play, AppealTopic.chat, AppealTopic.legacy)
+  val irrelevant = Set(AppealTopic.play, AppealTopic.chat, AppealTopic.warning, AppealTopic.legacy)
   val relevant = AppealTopic.values.filterNot(irrelevant).toList
+
+  val userLabel: AppealTopic => String =
+    case AppealTopic.cheat => "Fair play"
+    case AppealTopic.boost => "Rating manipulation"
+    case AppealTopic.close => "Account closure"
+    case AppealTopic.comm => "Communication"
+    case AppealTopic.rank => "Rank"
+    case AppealTopic.arena => "Arena tournaments"
+    case AppealTopic.prize => "Prize tournaments"
+    case AppealTopic.report => "Reporting"
+    case AppealTopic.play => "Play restriction"
+    case AppealTopic.chat => "Chat timeout"
+    case AppealTopic.blog => "Blog"
+    case AppealTopic.streamer => "Streamer"
+    case AppealTopic.warning => "Warning"
+    case AppealTopic.legacy => "Legacy"
 
   private val exemptFromAccountsQuestion =
     Set(AppealTopic.warning, AppealTopic.blog, AppealTopic.arena, AppealTopic.report)
@@ -28,7 +44,8 @@ object AppealTopicApi:
       u.marks.reportban.option(report),
       u.playban.option(play),
       u.chatTimeout.option(chat),
-      u.ublogHidden.option(blog)
+      u.ublogHidden.option(blog),
+      u.modMessage.option(warning)
     ).flatten
 
   def select(u: UserStatus, appeals: UserAppeals): Option[AppealTopic] =
@@ -39,8 +56,6 @@ object AppealTopicApi:
         else topics
       .find: topic =>
         appeals.get(topic).forall(_.isOpen)
-      .orElse:
-        List(AppealTopic.warning).find(t => appeals.get(t).exists(_.isOpen))
 
   def unmark(user: UserStatus, topic: AppealTopic): Option[(String, Call)] =
     candidatesFor(user)

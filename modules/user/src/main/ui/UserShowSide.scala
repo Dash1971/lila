@@ -11,6 +11,8 @@ import lila.ui.ScalatagsTemplate.{ *, given }
 final class UserShowSide(helpers: Helpers, focused: Boolean = false):
   import helpers.{ *, given }
 
+  private val dataPerf = attrData("perf")
+
   def apply(
       u: UserWithPerfs,
       rankMap: lila.core.rating.UserRankMap,
@@ -18,15 +20,16 @@ final class UserShowSide(helpers: Helpers, focused: Boolean = false):
   )(using ctx: Context) =
 
     def showNonEmptyPerf(perf: Perf, pk: PerfKey) =
-      perf.nonEmpty.option(showPerf(perf, pk))
+      perf.latest.nonEmpty.option(showPerf(perf, pk))
 
     def showPerf(perf: Perf, pk: PerfKey) =
       val isPuzzle = pk == PerfKey.puzzle
       a(
         dataIcon := pk.perfIcon,
+        dataPerf := pk.toString,
         title := pk.perfDesc.txt(),
         cls := List(
-          "empty" -> perf.isEmpty,
+          "empty" -> perf.latest.isEmpty,
           "active" -> active.contains(pk)
         ),
         href := ctx.pref.showRatings.so:

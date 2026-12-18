@@ -308,7 +308,10 @@ export default class RoundController implements MoveRootCtrl {
     window.addEventListener('pagehide', this.clearQueuedPremoves);
     pubsub.on('zen', toggleZenMode);
 
-    if (!this.opts.noab && this.isPlaying()) ab.init(this);
+    if (!this.opts.noab && this.isPlaying()) {
+      ab.init(this);
+      if (this.data.game.rated) util.cleanDom();
+    }
   }
 
   private readonly showExpiration = () => {
