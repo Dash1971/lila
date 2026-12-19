@@ -13,11 +13,14 @@ final class Learn(env: Env) extends LilaController(env):
 
   private def serveIndex(using ctx: Context) = NoBot:
     pageHit
-    ctx.me
-      .traverse: me =>
-        env.learn.api.get(me).map(Json.toJson)
-      .flatMap: progress =>
-        negotiate(Ok.page(views.learn(progress)), JsonOk(progress))
+    if env.noSweat.enabled && get("openings").contains("1") then
+      Ok.page(views.learn.openings).map(_.enforceCrossSiteIsolation)
+    else
+      ctx.me
+        .traverse: me =>
+          env.learn.api.get(me).map(Json.toJson)
+        .flatMap: progress =>
+          negotiate(Ok.page(views.learn(progress)), JsonOk(progress))
 
   def score = AuthOrScopedBody(_.Web.Mobile) { ctx ?=> me ?=>
     bindForm(lila.learn.StageProgress.form)(

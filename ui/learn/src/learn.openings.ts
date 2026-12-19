@@ -1,0 +1,365 @@
+import { Chessground } from '@lichess-org/chessground';
+import { uciToMove } from '@lichess-org/chessground/util';
+import {
+  attributesModule,
+  classModule,
+  eventListenersModule,
+  h,
+  init,
+  propsModule,
+  type VNode,
+} from 'snabbdom';
+
+import { licon, type LiconValue } from 'lib/licon';
+import { icon, onInsert, initMiniBoardWith, getChessground } from 'lib/view';
+
+import { epd, notation, OpeningBook, type Line } from './openingBook';
+import { Trainer } from './openingCtrl';
+
+const patch = init([attributesModule, classModule, eventListenersModule, propsModule]);
+const siteText = i18n.site;
+const messages = siteText as unknown as Record<string, string>;
+const t = (key: string) => messages['muteTrainer' + key];
+function button(label: string, click: () => void, cls = '', symbol?: LiconValue) {
+  return h(
+    'button' + cls,
+    { on: { click }, attrs: { type: 'button', title: label, 'aria-label': label } },
+    symbol ? [icon(symbol)()] : label,
+  );
+}
+function favorite(c: Trainer, l: Line) {
+  const saved = c.saved.has(l.id);
+  return button(
+    t(saved ? 'Unsave' : 'Save') + ' · ' + l.name,
+    () => c.toggle(l),
+    saved ? '.ot-star.active' : '.ot-star',
+    saved ? licon.Star : licon.StarOutline,
+  );
+}
+
+function board(c: Trainer) {
+  const pick = c.mode === 'pick';
+  const notationBar = (el: HTMLElement) => {
+    el.scrollLeft = el.scrollWidth;
+  };
+  return h('div.ot-left', [
+    h('div.main-board', [
+      h('div.cg-wrap', {
+        hook: {
+          ...onInsert(el => {
+            c.ground = Chessground(el, {
+              blockTouchScroll: true,
+              premovable: { enabled: false },
+              drawable: { enabled: false },
+              addDimensionsCssVarsTo: el,
+            });
+            c.refreshBoard();
+          }),
+          destroy: () => c.ground?.destroy(),
+        },
+      }),
+      c.promotion
+        ? h('div.ot-promote', [
+            ...['q', 'r', 'b', 'n'].map(p => button(p.toUpperCase(), () => c.play(c.promotion + p))),
+            button(siteText.cancel, () => {
+              c.promotion = '';
+              c.update();
+            }),
+          ])
+        : null,
+    ]),
+    h('div.ot-foot', [
+      h(
+        'div.ot-moves',
+        { hook: { ...onInsert(notationBar), postpatch: (_, v) => notationBar(v.elm as HTMLElement) } },
+        c.steps.length === 1
+          ? t('Initial')
+          : c.steps.slice(1).map((step, i) =>
+              h(
+                'button',
+                {
+                  attrs: { disabled: !pick },
+                  on: { click: () => c.jump(i + 1) },
+                },
+                (i % 2 ? '' : i / 2 + 1 + '. ') + step.san,
+              ),
+            ),
+      ),
+      pick
+        ? button(siteText.takeback, () => c.jump(Math.max(0, c.steps.length - 2)), '.ot-icon', licon.Back)
+        : null,
+      pick ? button(siteText.reset, () => c.jump(0), '.ot-icon', licon.Reload) : null,
+      button(siteText.flipBoard, () => c.flip(), '.ot-icon', licon.Switch),
+    ]),
+  ]);
+}
+
+function row(c: Trainer, l: Line, family?: string) {
+  const name = family && l.name.startsWith(family + ': ') ? l.name.slice(family.length + 2) : l.name;
+  const last = l.steps[l.steps.length - 1];
+
+  return h('div.ot-row', { key: l.id + c.orientation }, [
+    h('button.ot-line', { on: { click: () => c.choose(l) } }, [
+      h('span.ot-mini', {
+        hook: {
+          ...onInsert(el => {
+            initMiniBoardWith(el, {
+              viewOnly: true,
+              coordinates: false,
+              orientation: c.orientation,
+              fen: last.fen,
+              lastMove: uciToMove(last.uci),
+              drawable: { enabled: false, visible: false },
+              addDimensionsCssVarsTo: el,
+            });
+          }),
+          destroy: v => getChessground(v.elm as HTMLElement).destroy(),
+        },
+      }),
+      h('span.ot-details', [
+        h('strong', [name, h('small', l.eco)]),
+        h('span', { attrs: { title: l.moves } }, l.moves),
+      ]),
+    ]),
+    favorite(c, l),
+    button(siteText.practice + ' · ' + l.name, () => c.choose(l), '.ot-icon', licon.GreaterThan),
+  ]);
+}
+function picker(c: Trainer) {
+  const here = c.book.named.get(epd(c.current.fen))?.name;
+  const lines = c.book.find(c.current.fen, c.query, c.order, c.savedOnly ? c.saved : undefined);
+  return h('section.ot-pick', [
+    h('label.ot-search', [
+      icon(licon.Search)(),
+      h('input', {
+        attrs: { type: 'search', placeholder: t('Search'), 'aria-label': t('Search'), autocomplete: 'off' },
+        props: { value: c.query },
+        on: {
+          input: (e: Event) => {
+            c.query = (e.target as HTMLInputElement).value;
+            c.resetList();
+          },
+        },
+      }),
+    ]),
+    h('div.ot-stats', [
+      h('span', { attrs: { 'aria-live': 'polite' } }, [
+        (here || t('Lines')) + ' (' + lines.length.toLocaleString(document.documentElement.lang) + ')',
+      ]),
+      c.steps.length > 1 ? button(t('Clear'), () => c.jump(0)) : null,
+      h(
+        'select',
+        {
+          attrs: { 'aria-label': t('Suggested') },
+          on: {
+            change: (e: Event) => {
+              c.order = (e.target as HTMLSelectElement).value;
+              c.resetList();
+            },
+          },
+        },
+        Object.entries({ top: t('Suggested'), az: 'A–Z', short: t('Shortest'), eco: 'ECO' }).map(
+          ([value, label]) => h('option', { attrs: { value, selected: c.order === value } }, label),
+        ),
+      ),
+    ]),
+    h('div.ot-results', [
+      ...lines.slice(0, c.limit).map(l => row(c, l, here)),
+      lines.length > c.limit
+        ? button(
+            siteText.showMore,
+            () => {
+              c.limit += 16;
+              c.redraw();
+            },
+            '.ot-more',
+          )
+        : null,
+      !lines.length
+        ? h('div.ot-empty', [
+            h('p', t('Empty')),
+            c.query
+              ? button(siteText.clearSearch, () => {
+                  c.query = '';
+                  c.resetList();
+                })
+              : null,
+          ])
+        : null,
+    ]),
+  ]);
+}
+function group<T extends number | string>(
+  label: string,
+  values: T[],
+  current: T,
+  select: (value: T) => void,
+  display: (value: T) => string = String,
+) {
+  return h('div.ot-field', [
+    h('strong', label),
+    h(
+      'div.ot-group',
+      { attrs: { role: 'group', 'aria-label': label } },
+      values.map(v =>
+        h(
+          'button',
+          { attrs: { 'aria-pressed': String(v === current) }, on: { click: () => select(v) } },
+          display(v),
+        ),
+      ),
+    ),
+  ]);
+}
+function settings(c: Trainer) {
+  const parts = c.choice.name.split(': ');
+  return h('section.ot-setup', [
+    button('←  ' + t('Back'), () => c.back(), '.ot-back'),
+    h('div', [
+      h('div.ot-tag', [
+        h('span', (parts.length > 1 ? parts[0] + ' · ' : '') + c.choice.eco),
+        favorite(c, c.choice),
+      ]),
+      h('h2', parts.slice(1).join(': ') || parts[0]),
+      h('p', c.choice.moves),
+    ]),
+    group<Color>(
+      t('Side'),
+      ['white', 'black'],
+      c.side,
+      v => {
+        c.orientation = c.side = v;
+        c.update();
+      },
+      v => (v === 'white' ? '♔ ' : '♚ ') + siteText[v],
+    ),
+    h('label.ot-field', [
+      h('strong', [messages.muteLabRating, h('span', String(c.rating))]),
+      h('input', {
+        attrs: { type: 'range', min: 600, max: 2600, step: 100 },
+        props: { value: String(c.rating) },
+        on: {
+          input: (e: Event) => {
+            c.rating = Number((e.target as HTMLInputElement).value);
+            c.redraw();
+          },
+        },
+      }),
+      h('div.ot-scale', [h('span', '600'), h('span', '2600')]),
+    ]),
+    group<number>(t('Length'), [5, 10, 15, 20], c.length, v => {
+      c.length = v;
+      c.redraw();
+    }),
+    h('label.ot-replay', [
+      h('input', {
+        attrs: { type: 'checkbox' },
+        props: { checked: c.replay },
+        on: {
+          change: () => {
+            c.replay = !c.replay;
+            c.redraw();
+          },
+        },
+      }),
+      t('Replay'),
+    ]),
+    button('▷  ' + t('Start'), () => c.start(), '.ot-primary'),
+  ]);
+}
+function session(c: Trainer) {
+  const drill = c.mode === 'drill';
+  const status = c.error ? siteText.engineFailed : c.busy ? t('Thinking') : siteText.yourTurn;
+  const pgn = notation(c.steps);
+  return h('section.ot-setup', [
+    button('←  ' + t('Back'), () => c.back(), '.ot-back'),
+    h('h2', c.choice.name),
+    h('div.ot-tag', [h('strong', siteText[c.side]), 'Maia ' + c.rating]),
+    h('div.ot-progress', [
+      h(
+        'strong',
+        { attrs: { 'aria-live': 'polite' } },
+        drill ? status : c.count >= c.length ? t('Complete') : t('Review'),
+      ),
+      h('span', c.count + ' / ' + c.length),
+    ]),
+    h('p', pgn),
+    drill && c.error ? button(siteText.retry, () => void c.request(c.canPlay)) : null,
+    drill && c.canPlay && !c.error && !c.promotion && !c.hint
+      ? button(t('Hint'), () => void c.request(true), '.ot-back')
+      : null,
+    !drill && pgn
+      ? h(
+          'a',
+          {
+            attrs: {
+              href: '/analysis/pgn/' + encodeURIComponent(pgn.replaceAll(' ', '_')) + '?color=' + c.side,
+            },
+          },
+          siteText.analysis,
+        )
+      : null,
+    button(t('Settings'), () => c.setup(), '.ot-back'),
+    drill
+      ? button(t('Finish'), () => c.finish(), '.ot-primary')
+      : button(t('Again'), () => c.start(), '.ot-primary'),
+  ]);
+}
+function view(c: Trainer) {
+  const pick = c.mode === 'pick';
+  return h('main#opening-trainer', [
+    h('div.ot-heading', [
+      h('h1', t('Title')),
+      pick
+        ? button(
+            c.savedOnly ? t('All') : '☆  ' + t('Saved') + '  ' + c.saved.size,
+            () => {
+              c.savedOnly = !c.savedOnly;
+              c.query = '';
+              c.jump(0);
+            },
+            '.ot-saved',
+          )
+        : null,
+      pick || c.mode === 'setup' ? h('p', t(pick ? 'Intro' : 'Setup')) : null,
+    ]),
+    h('div.ot-layout', [
+      board(c),
+      c.mode === 'pick' ? picker(c) : c.mode === 'setup' ? settings(c) : session(c),
+    ]),
+  ]);
+}
+
+export async function initModule({ destination }: { destination: boolean }) {
+  let root: VNode | Element = document.getElementById('opening-trainer')!;
+  const fetchTable = async (name: string) => {
+    const res = await fetch(site.asset.url('nosweat/' + name + '.json'));
+    if (!res.ok) throw new Error('Opening table unavailable');
+    return res.json();
+  };
+  let book: OpeningBook;
+  try {
+    const [names, lines] = await Promise.all(['openings', 'opening-lines'].map(fetchTable));
+    book = new OpeningBook(names, lines);
+  } catch {
+    patch(
+      root,
+      h('main#opening-trainer', [h('p', t('Error')), button(siteText.retry, () => location.reload())]),
+    );
+    return;
+  }
+  const c = new Trainer(book, redraw, destination);
+  let last = c.mode;
+  function redraw() {
+    root = patch(root, view(c));
+    if (c.mode !== last && window.innerWidth <= 780)
+      document
+        .querySelector(c.mode === 'setup' || c.mode === 'review' ? '.ot-setup' : '.ot-left')
+        ?.scrollIntoView({ block: 'nearest' });
+    last = c.mode;
+  }
+  redraw();
+  window.addEventListener('pagehide', e => {
+    if (!e.persisted) c.stop();
+  });
+}

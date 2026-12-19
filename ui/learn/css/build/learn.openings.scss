@@ -1,0 +1,430 @@
+@import '../../../lib/css/plugin';
+@import '../../../lib/css/theme/board/coords';
+
+#opening-trainer {
+  grid-area: main;
+  width: min(100%, 1200px, calc(132vh + 95px));
+  margin: 1.3rem auto;
+  min-width: 0;
+  --ot-tint: color-mix(in srgb, #{$c-primary} 14%, #{$c-bg-box});
+  --ot-field: color-mix(in srgb, #{$c-bg-box} 48%, #{$c-bg-page});
+  button,
+  input,
+  select {
+    color: inherit;
+    font: inherit;
+    text-transform: none;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  button,
+  select,
+  input[type='range'],
+  .ot-replay {
+    cursor: pointer;
+  }
+  button:hover,
+  button:focus-visible,
+  .ot-back,
+  .ot-more,
+  .ot-stats button,
+  .ot-empty button {
+    color: $c-primary;
+  }
+  button:focus-visible,
+  select:focus-visible {
+    outline: 2px solid $c-primary;
+    outline-offset: -2px;
+  }
+  button {
+    text-align: center;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  p {
+    color: $c-font-dim;
+    margin: 0;
+    line-height: 1.55;
+  }
+  h1,
+  h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    font-size: clamp(1.9rem, 3vw, 2.65rem);
+  }
+  h2 {
+    font-size: 1.85rem;
+    line-height: 1.25;
+    margin-bottom: 0.5rem;
+  }
+  .ot-heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem 1rem;
+    align-items: center;
+    margin-bottom: 1.4rem;
+  }
+  .ot-heading p {
+    grid-column: 1/-1;
+  }
+  .ot-saved {
+    border: 1px solid $c-border;
+    padding: 0.65rem 1rem;
+    border-radius: 7px;
+    color: $c-primary;
+  }
+  .ot-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.7rem;
+  }
+  .ot-left,
+  .ot-pick,
+  .ot-setup {
+    border-radius: 9px;
+    overflow: hidden;
+    background: $c-bg-box;
+    box-shadow: 0 2px 4px #0002;
+    min-width: 0;
+  }
+  .main-board {
+    aspect-ratio: 1;
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+  .main-board .cg-wrap {
+    width: 100%;
+    height: 100%;
+  }
+  .ot-foot,
+  .ot-row,
+  .ot-line,
+  .ot-tag,
+  .ot-scale,
+  .ot-moves,
+  .ot-stats,
+  .ot-search,
+  .ot-replay,
+  .ot-progress,
+  .ot-field strong {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .ot-foot {
+    padding: 0 1rem;
+    height: 4.4rem;
+    gap: 0.25rem;
+  }
+  .ot-moves {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    gap: 0.1rem;
+    color: $c-font-dim;
+  }
+  .ot-moves button {
+    padding: 0.25rem 0.35rem;
+    color: $c-font;
+  }
+  .ot-moves button:last-child {
+    background: var(--ot-tint);
+    color: $c-primary;
+    border-radius: 4px;
+  }
+  .ot-star,
+  .ot-icon {
+    flex: none;
+    width: 2.35rem;
+    height: 2.6rem;
+    color: $c-font-dim;
+  }
+  .ot-star.active {
+    color: $c-brag;
+  }
+  .ot-pick,
+  .ot-setup {
+    display: flex;
+    flex-direction: column;
+    height: 0;
+    min-height: 100%;
+  }
+  .ot-search {
+    background: var(--ot-field);
+    border: 1px solid $c-border;
+    border-radius: 7px;
+    margin: 1.3rem 1.3rem 0;
+    padding: 0 0.9rem;
+    gap: 0.9rem;
+    color: $c-font-dim;
+  }
+  .ot-search:focus-within {
+    border-color: $c-primary;
+  }
+  .ot-search input {
+    height: 3.2rem;
+    width: 100%;
+    min-width: 0;
+    outline: none;
+    font-size: 16px;
+    color: $c-font;
+  }
+  .ot-stats {
+    flex-wrap: wrap;
+    padding: 0.95rem 1.3rem;
+    color: $c-font-dim;
+    font-size: 0.95rem;
+  }
+  .ot-stats > span {
+    margin-inline-end: auto;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .ot-stats select {
+    width: auto;
+    max-width: 100%;
+    field-sizing: content;
+    padding: 0.26rem;
+  }
+  .ot-stats option {
+    background: $c-bg-box;
+  }
+  .ot-results {
+    flex: 1;
+    overflow: auto;
+    scrollbar-width: thin;
+    border-top: 1px solid $c-border;
+  }
+  .ot-row {
+    min-height: 20%;
+    border-bottom: 1px solid $c-border;
+    padding: 0 1rem 0 1.3rem;
+    gap: 0.4rem;
+  }
+  .ot-row:hover {
+    background: var(--ot-tint);
+  }
+  .ot-line {
+    text-align: start;
+    min-width: 0;
+    flex: 1;
+    padding: 0.9rem 0;
+    gap: 1.1rem;
+  }
+  .ot-mini {
+    flex: none;
+    width: clamp(44px, 5vw, 68px);
+    height: auto;
+    aspect-ratio: 1;
+    position: relative;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .ot-details {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  .ot-details strong {
+    font-size: 1.13rem;
+  }
+  .ot-details small {
+    font-size: 0.8rem;
+    margin-inline-start: 0.5rem;
+    color: $c-font-dim;
+    padding: 0 0.35rem;
+    border: 1px solid $c-border;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .ot-details > span {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    margin-top: 0.45rem;
+    color: $c-font-dim;
+    font-size: 0.94rem;
+  }
+  .ot-setup {
+    padding: 1.5rem 1.8rem;
+    gap: 1.35rem;
+    overflow: auto;
+  }
+  .ot-setup > * {
+    flex-shrink: 0;
+  }
+  .ot-tag,
+  .ot-scale,
+  .ot-progress,
+  .ot-field strong {
+    justify-content: space-between;
+  }
+  .ot-field {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .ot-field:first-of-type {
+    border-top: 1px solid $c-border;
+    padding-top: 1.2rem;
+  }
+  .ot-field strong span {
+    color: $c-primary;
+  }
+  .ot-group {
+    display: flex;
+    border: 1px solid $c-border;
+    border-radius: 7px;
+    background: var(--ot-field);
+    overflow: hidden;
+  }
+  .ot-group button {
+    flex: 1;
+    padding: 0.78rem 0.25rem;
+  }
+  .ot-group button + button {
+    border-inline-start: 1px solid $c-border;
+  }
+  .ot-group button[aria-pressed='true'] {
+    background: var(--ot-tint);
+    color: $c-primary;
+    font-weight: bold;
+  }
+  .ot-tag,
+  .ot-scale {
+    font-size: 0.95rem;
+    color: $c-font-dim;
+  }
+  .ot-back {
+    align-self: flex-start;
+  }
+  .ot-primary {
+    margin-top: auto;
+    min-height: 3.3rem;
+    background: $c-primary;
+    font-weight: 700;
+    color: $c-over;
+    border-radius: 7px;
+    padding: 0.55rem;
+  }
+  .ot-primary:hover,
+  .ot-primary:focus-visible {
+    color: $c-over;
+    filter: brightness(1.08);
+  }
+  .ot-progress,
+  .ot-promote {
+    border-radius: 7px;
+    background: var(--ot-tint);
+    padding: 1rem;
+  }
+  .ot-promote {
+    position: absolute;
+    top: 40%;
+    left: 5%;
+    width: 90%;
+    z-index: 210;
+    display: flex;
+    background: $c-bg-box;
+  }
+  .ot-promote button {
+    flex: 1;
+    font-size: 1.25rem;
+  }
+  input {
+    accent-color: $c-primary;
+  }
+  input[type='range'] {
+    width: 100%;
+    margin: 0;
+  }
+  input[type='checkbox'] {
+    height: 1.2rem;
+    width: 1.2rem;
+  }
+  .ot-more,
+  .ot-empty {
+    display: block;
+    margin: 1rem auto;
+    padding: 1rem;
+    text-align: center;
+  }
+  @media (max-width: 1000px) {
+    .ot-layout {
+      gap: 1rem;
+    }
+    .ot-setup {
+      padding: 1rem;
+      gap: 1rem;
+    }
+    .ot-row {
+      padding: 0 0.5rem 0 0.8rem;
+      gap: 0;
+    }
+    .ot-line {
+      gap: 0.7rem;
+    }
+    .ot-search {
+      margin: 0.85rem 0.85rem 0;
+    }
+    .ot-stats {
+      padding: 0.65rem 0.85rem;
+      font-size: 0.88rem;
+    }
+    .ot-details strong {
+      font-size: 1rem;
+    }
+  }
+  @media (max-width: 780px) {
+    width: min(96%, 530px);
+    margin-top: 0.5rem;
+    .ot-heading {
+      margin-bottom: 0.8rem;
+      gap: 0.35rem 0.5rem;
+    }
+    .ot-heading p,
+    .ot-saved {
+      font-size: 0.9rem;
+    }
+    .ot-saved {
+      padding: 0.45rem 0.55rem;
+      max-width: 34vw;
+    }
+    .ot-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ot-pick,
+    .ot-setup {
+      height: auto;
+      min-height: 0;
+    }
+    .ot-foot {
+      height: 3.5rem;
+      padding: 0 0.5rem;
+    }
+    .ot-results {
+      flex: auto;
+      overflow: visible;
+    }
+    .ot-row {
+      min-height: 0;
+    }
+    .ot-mini {
+      width: 50px;
+    }
+    .ot-icon {
+      width: 1.8rem;
+    }
+    .ot-search input {
+      height: 2.8rem;
+    }
+  }
+}

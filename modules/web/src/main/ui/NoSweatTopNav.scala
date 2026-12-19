@@ -12,6 +12,11 @@ final class NoSweatTopNav(helpers: Helpers):
   private def linkTitle(url: String, name: Frag)(using ctx: Context) =
     if ctx.blind then h3(name) else a(href := url)(name)
 
+  private def openingTrainer(using Context) =
+    a(href := s"${routes.Learn.index.url}?openings=1")(
+      lila.core.i18n.I18nKey.unchecked("muteTrainerTitle").txt()
+    )
+
   def apply(@scala.annotation.unused seesClassMenu: Boolean, hasDgt: Boolean, compact: Boolean = false)(using
       ctx: Context
   ) =
@@ -35,7 +40,8 @@ final class NoSweatTopNav(helpers: Helpers):
           linkTitle(routes.Learn.index.url, trans.site.learnMenu()),
           div(role := "group")(
             a(href := routes.Learn.index)(trans.site.chessBasics()),
-            a(href := routes.Practice.index)(trans.site.practice())
+            a(href := routes.Practice.index)(trans.site.practice()),
+            openingTrainer
           )
         ),
         st.section(
@@ -87,6 +93,7 @@ final class NoSweatTopNav(helpers: Helpers):
               frag(
                 a(href := langHref(routes.Learn.index))(trans.site.chessBasics()),
                 a(href := langHref(routes.Practice.index))(trans.site.practice()),
+                openingTrainer,
                 a(href := langHref(routes.Coordinate.home))(trans.coordinates.coordinates())
               )
             ,
