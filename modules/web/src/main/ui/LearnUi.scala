@@ -10,6 +10,14 @@ final class LearnUi(helpers: Helpers):
   import helpers.{ *, given }
   import trans.learn as trl
 
+  def openings(board: play.api.libs.json.JsObject)(using Context) =
+    Page(lila.core.i18n.I18nKey.unchecked("muteTrainerTitle").txt())
+      .js(PageModule("learn.openings", board))
+      .flag(_.zoom)
+      .css("learn.openings")
+      .csp(_.withWebAssembly):
+        main(id := "opening-trainer")
+
   def apply(data: Option[play.api.libs.json.JsValue])(using ctx: Context) =
     Page(s"${trl.learnChess.txt()} - ${trl.byPlaying.txt()}")
       .js:

@@ -182,3 +182,17 @@ test('optional candidates normalize native castling and keep legal underpromotio
   data.fen = '7k/6Q1/5K2/8/8/8/8/8 b - - 0 1';
   assert.deepEqual(labMoves(data, 8), []);
 });
+
+test('drill review keeps the actual move alongside the engine best in all Lab views', () => {
+  const data = fixture();
+  const rare = legalUcis(fen).find(uci => !labMoves(data, 8).includes(uci))!;
+  assert.ok(rare);
+  data.drillMove = rare;
+  for (const count of ['auto', 6, 8] as const) {
+    const moves = labMoves(data, count);
+    assert.ok(moves.includes(rare) && moves.includes('c4f1'));
+    assert.ok(moves.length <= (count === 'auto' ? 6 : count));
+  }
+  data.drillMove = 'a1a8';
+  assert.deepEqual(labMoves(data), labMoves(fixture()));
+});
