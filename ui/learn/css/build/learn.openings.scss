@@ -311,13 +311,13 @@
     min-height: 3.3rem;
     background: $c-primary;
     font-weight: 700;
-    color: $c-over;
+    color: var(--mutechess-on-action, #{$c-over});
     border-radius: 7px;
     padding: 0.55rem;
   }
   .ot-primary:hover,
   .ot-primary:focus-visible {
-    color: $c-over;
+    color: var(--mutechess-on-action, #{$c-over});
     filter: brightness(1.08);
   }
   .ot-progress,
