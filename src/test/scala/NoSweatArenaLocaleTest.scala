@@ -37,7 +37,7 @@ class NoSweatArenaLocaleTest extends munit.FunSuite:
       "finished",
       "tournamentCalendar",
       "tournamentFAQ",
-      "createANewTournament",
+      "newTournament",
       "eventInProgress"
     )
     for code <- NoSweatLanguages.codes.toList.sorted do
