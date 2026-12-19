@@ -596,3 +596,87 @@
     }
   }
 }
+#opening-trainer {
+  .ot-tabs,
+  .ot-target,
+  .ot-traits {
+    display: flex;
+    gap: 0.55rem 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .ot-tabs {
+    border-bottom: 1px solid $c-border;
+    margin-bottom: 1.15rem;
+    color: $c-font-dim;
+    button {
+      padding: 0.5rem 0.1rem;
+      border-bottom: 2px solid transparent;
+    }
+    button[aria-pressed='true'] {
+      color: $c-primary;
+      border-color: currentColor;
+    }
+  }
+  .ot-target {
+    margin-top: auto;
+  }
+  .ot-target button {
+    flex: 1;
+    align-self: center;
+    margin: 0;
+  }
+  .ot-actions {
+    flex-wrap: wrap;
+  }
+  .ot-save {
+    border-top: 1px solid $c-border;
+    padding-top: 1rem;
+  }
+  .ot-input {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    color: $c-font;
+    background: var(--ot-field);
+    padding: 0.7rem;
+    border: 1px solid $c-border;
+    border-radius: 6px;
+  }
+  .ot-field {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ot-field option {
+    background: $c-bg-box;
+  }
+  textarea.ot-input {
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .ot-entry {
+    border-top: 1px solid $c-border;
+    padding-top: 1rem;
+    overflow-wrap: anywhere;
+  }
+  .ot-entry p {
+    margin: 0.4rem 0;
+  }
+  .ot-history,
+  .ot-line-text {
+    max-height: 6.3em;
+    overflow: auto;
+  }
+  .ot-run {
+    margin-top: 0;
+  }
+  .ot-invalid {
+    color: $c-bad;
+  }
+  .ot-end {
+    color: $c-primary;
+  }
+  .ot-actions button:disabled {
+    color: $c-font-dim;
+  }
+}

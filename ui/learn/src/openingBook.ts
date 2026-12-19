@@ -24,10 +24,14 @@ export function advance(pos: Chess, uci: string): Step {
   return { fen: makeFen(pos.toSetup()), san, uci: canonical };
 }
 
+export function moveNumber(before: Step, showBlack: boolean) {
+  const fields = before.fen.split(' ');
+  return fields[1] === 'w' ? fields[5] + '. ' : showBlack ? fields[5] + '... ' : '';
+}
 export const notation = (steps: Step[]) =>
   steps
     .slice(1)
-    .map(({ san }, i) => (i % 2 ? '' : i / 2 + 1 + '. ') + san)
+    .map(({ san }, i) => moveNumber(steps[i], i === 0) + san)
     .join(' ');
 
 const normalize = (s: string) =>
@@ -162,3 +166,14 @@ export function rehearsal(steps: Step[], line: Line): string | undefined {
 
 export const played = (steps: Step[], start: number, side: Color) =>
   steps.slice(start + 1).filter(step => step.fen.split(' ')[1] !== side[0]).length;
+
+// As in Maia's opening drills, board endings take precedence over the optional target.
+export function drillOutcome(pos: Chess, steps: Step[], count: number, target: number | null) {
+  const { fen } = steps[steps.length - 1];
+  if (pos.isCheckmate()) return 'checkmate';
+  if (pos.isStalemate()) return 'stalemate';
+  if (pos.isInsufficientMaterial()) return 'insufficientMaterial';
+  if (steps.filter(s => epd(s.fen) === epd(fen)).length >= 3) return 'threefoldRepetition';
+  if (pos.halfmoves >= 100) return 'fiftyMovesWithoutProgress';
+  return target !== null && count >= target ? 'target' : undefined;
+}

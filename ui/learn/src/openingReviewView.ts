@@ -5,6 +5,7 @@ import { san, scoreText } from 'lib/nosweat/core';
 import { labText } from 'lib/nosweat/maiaLabI18n';
 
 import type { Decision } from './drillScores';
+import { moveNumber } from './openingBook';
 import type { Trainer } from './openingCtrl';
 import { analysisUrl, type OpeningReview } from './openingReview';
 
@@ -19,7 +20,7 @@ const qualityText = (q: string) =>
 const percent = (value: number) =>
   value.toLocaleString(document.documentElement.lang, { style: 'percent', maximumFractionDigits: 1 });
 const move = (r: OpeningReview, ply: number) =>
-  ply ? Math.ceil(ply / 2) + (ply % 2 ? '. ' : '… ') + r.steps[ply].san : t('Initial');
+  ply ? moveNumber(r.steps[ply - 1], true) + r.steps[ply].san : t('Initial');
 const action = (label: string, click: () => void, cls = '') => h('button' + cls, { on: { click } }, label);
 const lab = (r: OpeningReview, d: Decision) => action(labText('LabTitle'), () => r.open(d), '.ot-lab');
 
@@ -53,7 +54,7 @@ function graph(r: OpeningReview) {
       ply,
       x: 6 + (488 * (ply - r.first)) / n,
       y: 48 - 43 * Math.tanh(cp / 400),
-      label: move(r, ply) + ' · ' + scoreText(line),
+      label: move(r, ply) + ' · ' + (line.mate === 0 ? i18n.site.checkmate : scoreText(line)),
     };
   });
   const selected = points.find(p => p.ply === r.ply);
@@ -186,7 +187,7 @@ export function review(c: Trainer, r: OpeningReview) {
   const failed = r.maiaFailed || r.fishFailed;
   return h('section.ot-setup.ot-review', [
     h('div.ot-actions', [
-      action('← ' + t('Back'), () => c.back(), '.ot-back'),
+      action('← ' + c.library.backLabel, () => c.back(), '.ot-back'),
       action(t('Settings'), () => c.setup(), '.ot-back'),
       c.steps.length > 1
         ? h(
@@ -197,6 +198,7 @@ export function review(c: Trainer, r: OpeningReview) {
         : null,
     ]),
     h('div.ot-tag', [h('strong', c.choice.name), h('span', i18n.site[c.side] + ' · Maia ' + c.rating)]),
+    c.endReason ? h('p.ot-end', c.endReason === 'target' ? t('Reached') : i18n.site[c.endReason]) : null,
     !r.turns.length
       ? h('p', t('EmptyReview'))
       : h('div.ot-summary', [
@@ -252,16 +254,17 @@ export function review(c: Trainer, r: OpeningReview) {
       : null,
     h('div.ot-actions', [
       action(t('Again'), () => c.start(), '.ot-primary'),
-      next
-        ? action(
-            t('NextLine') + ' →',
-            () => {
-              c.choice = next;
-              c.setup();
-            },
-            '.ot-back',
-          )
-        : null,
+      c.library.hasNext
+        ? action(t('NextDrill') + ' →', () => c.next(), '.ot-back.ot-next')
+        : next
+          ? action(
+              t('NextLine') + ' →',
+              () => {
+                c.choose(next);
+              },
+              '.ot-back',
+            )
+          : null,
     ]),
   ]);
 }

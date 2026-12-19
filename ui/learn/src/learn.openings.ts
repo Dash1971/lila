@@ -13,14 +13,14 @@ import {
 import { licon, type LiconValue } from 'lib/licon';
 import { icon, onInsert, initMiniBoardWith, getChessground } from 'lib/view';
 
-import { epd, notation, OpeningBook, type Line } from './openingBook';
+import { t } from './drillLibrary';
+import { navigation, libraryView, rating, saveButtons } from './drillPicker';
+import { epd, moveNumber, notation, OpeningBook, type Line } from './openingBook';
 import { Trainer } from './openingCtrl';
 import { controls, review } from './openingReviewView';
 
 const patch = init([attributesModule, classModule, eventListenersModule, propsModule]);
 const siteText = i18n.site;
-const messages = siteText as unknown as Record<string, string>;
-const t = (key: string) => messages['muteTrainer' + key];
 function button(label: string, click: () => void, cls = '', symbol?: LiconValue) {
   return h(
     'button' + cls,
@@ -39,7 +39,7 @@ function favorite(c: Trainer, l: Line) {
 }
 
 function board(c: Trainer) {
-  const pick = c.mode === 'pick';
+  const pick = c.picking;
   const r = c.review;
   const grades = r?.report.grades;
   const notationBar = (el: HTMLElement) => {
@@ -90,16 +90,19 @@ function board(c: Trainer) {
                     active: r ? r.ply === i + 1 : i === c.steps.length - 2,
                     [grades?.find(g => g.turn.ply === i)?.quality ?? 'neutral']: true,
                   },
-                  attrs: { disabled: !pick && !r },
-                  on: { click: () => (r ? r.seek(i + 1) : c.jump(i + 1)) },
+                  attrs: { disabled: !pick && !r && !c.rewindable(i + 1) },
+                  on: { click: () => (r ? r.seek(i + 1) : pick ? c.jump(i + 1) : c.rewind(i + 1)) },
                 },
-                (i % 2 ? '' : i / 2 + 1 + '. ') + step.san,
+                moveNumber(c.steps[i], i === 0) + step.san,
               ),
             ),
       ),
       r && r.turns.length ? controls(r) : null,
       pick
         ? button(siteText.takeback, () => c.jump(Math.max(0, c.steps.length - 2)), '.ot-icon', licon.Back)
+        : null,
+      c.rewindPly() >= 0
+        ? button(siteText.takeback, () => c.rewind(c.rewindPly()), '.ot-icon.ot-undo', licon.Back)
         : null,
       pick ? button(siteText.reset, () => c.jump(0), '.ot-icon', licon.Reload) : null,
       button(siteText.flipBoard, () => c.flip(), '.ot-icon', licon.Switch),
@@ -227,11 +230,11 @@ function group<T extends number | string>(
 function settings(c: Trainer) {
   const parts = c.choice.name.split(': ');
   return h('section.ot-setup', [
-    button('←  ' + t('Back'), () => c.back(), '.ot-back'),
+    button('←  ' + c.library.backLabel, () => c.back(), '.ot-back'),
     h('div', [
       h('div.ot-tag', [
         h('span', (parts.length > 1 ? parts[0] + ' · ' : '') + c.choice.eco),
-        favorite(c, c.choice),
+        c.source.kind === 'opening' ? favorite(c, c.choice) : null,
       ]),
       h('h2', parts.slice(1).join(': ') || parts[0]),
       h('p', c.choice.moves),
@@ -246,66 +249,97 @@ function settings(c: Trainer) {
       },
       v => (v === 'white' ? '♔ ' : '♚ ') + siteText[v],
     ),
-    h('label.ot-field', [
-      h('strong', [messages.muteLabRating, h('span', String(c.rating))]),
+    rating(c),
+    h('label.ot-field.ot-length', [
+      h('strong', [t('Length'), h('span', String(c.length ?? '∞'))]),
       h('input', {
-        attrs: { type: 'range', min: 600, max: 2600, step: 100 },
-        props: { value: String(c.rating) },
+        attrs: {
+          type: 'range',
+          min: 5,
+          max: 21,
+          step: 1,
+          'aria-valuetext': c.length === null ? siteText.unlimited : String(c.length),
+        },
+        props: { value: String(c.length ?? 21) },
         on: {
           input: (e: Event) => {
-            c.rating = Number((e.target as HTMLInputElement).value);
+            const value = Number((e.target as HTMLInputElement).value);
+            c.length = value === 21 ? null : value;
             c.redraw();
           },
         },
       }),
-      h('div.ot-scale', [h('span', '600'), h('span', '2600')]),
+      h('div.ot-scale', [h('span', '5'), h('span', '∞')]),
     ]),
-    group<number>(t('Length'), [5, 10, 15, 20], c.length, v => {
-      c.length = v;
-      c.redraw();
-    }),
-    h('label.ot-replay', [
-      h('input', {
-        attrs: { type: 'checkbox' },
-        props: { checked: c.replay },
-        on: {
-          change: () => {
-            c.replay = !c.replay;
-            c.redraw();
-          },
-        },
-      }),
-      t('Replay'),
-    ]),
+    c.choice.steps.length > 1
+      ? h('label.ot-replay', [
+          h('input', {
+            attrs: { type: 'checkbox' },
+            props: { checked: c.replay },
+            on: {
+              change: () => {
+                c.replay = !c.replay;
+                c.redraw();
+              },
+            },
+          }),
+          t('Replay'),
+        ])
+      : null,
+    saveButtons(c, c.preset),
     button('▷  ' + t('Start'), () => c.start(), '.ot-primary'),
   ]);
 }
 function session(c: Trainer) {
   if (c.review) return review(c, c.review);
-  const status = c.error ? siteText.engineFailed : c.busy ? t('Thinking') : siteText.yourTurn;
+  const target = c.mode === 'target';
+  const status = target
+    ? t('Reached')
+    : c.error
+      ? siteText.engineFailed
+      : c.busy
+        ? t('Thinking')
+        : siteText.yourTurn;
   const pgn = notation(c.steps);
   return h('section.ot-setup', [
-    button('←  ' + t('Back'), () => c.back(), '.ot-back'),
+    button('←  ' + c.library.backLabel, () => c.back(), '.ot-back'),
     h('h2', c.choice.name),
     h('div.ot-tag', [h('strong', siteText[c.side]), 'Maia ' + c.rating]),
     h('div.ot-progress', [
       h('strong', { attrs: { 'aria-live': 'polite' } }, status),
-      h('span', c.count + ' / ' + c.length),
+      h('span', c.count + ' / ' + (c.target ?? '∞')),
     ]),
-    h('p', pgn),
+    h('p.ot-history', pgn),
     c.error ? button(siteText.retry, () => void c.request(c.canPlay)) : null,
     c.canPlay && !c.error && !c.promotion && !c.hint
       ? button(t('Hint'), () => void c.request(true), '.ot-back')
       : null,
-    button(t('Settings'), () => c.setup(), '.ot-back'),
-    button(t('Finish'), () => c.finish(), '.ot-primary'),
+    h('div.ot-actions', [
+      button(t('Settings'), () => c.setup(), '.ot-back'),
+      button(t('Again'), () => c.start(), '.ot-back'),
+      c.library.hasNext ? button(t('NextDrill') + ' →', () => c.next(), '.ot-back.ot-next') : null,
+    ]),
+    target
+      ? h('div.ot-target', [
+          button(t('On'), () => c.playOn(), '.ot-primary.ot-extend'),
+          button(t('Finish'), () => c.finish(), '.ot-back.ot-finish'),
+        ])
+      : button(t('Finish'), () => c.finish(), '.ot-primary.ot-finish'),
   ]);
 }
 function view(c: Trainer) {
-  const pick = c.mode === 'pick';
+  const pick = c.picking;
+  const title =
+    c.mode === 'pick'
+      ? c.library.tab
+      : c.source.kind === 'endgame'
+        ? 'Endgames'
+        : c.source.kind === 'custom'
+          ? 'Custom'
+          : 'Openings';
   return h('main#opening-trainer', [
     h('div.ot-heading', [
-      h('h1', t(c.review ? 'Review' : 'Title')),
+      h('h1', t(c.review ? 'Review' : title === 'Openings' ? 'Title' : title)),
       pick
         ? button(
             c.savedOnly ? t('All') : '☆  ' + t('Saved') + '  ' + c.saved.size,
@@ -319,9 +353,10 @@ function view(c: Trainer) {
         : null,
       pick || c.mode === 'setup' ? h('p', t(pick ? 'Intro' : 'Setup')) : null,
     ]),
+    c.mode === 'pick' ? navigation(c) : null,
     h('div.ot-layout', [
       board(c),
-      c.mode === 'pick' ? picker(c) : c.mode === 'setup' ? settings(c) : session(c),
+      c.mode === 'pick' ? (pick ? picker(c) : libraryView(c)) : c.mode === 'setup' ? settings(c) : session(c),
     ]),
   ]);
 }
@@ -348,6 +383,8 @@ export async function initModule({ destination }: { destination: boolean }) {
   let last = c.mode;
   function redraw() {
     root = patch(root, view(c));
+    // The tabs can shift the board without resizing it. Discard the old square coordinates.
+    c.ground?.state.dom.bounds.clear();
     if (c.mode !== last && window.innerWidth <= 780)
       document
         .querySelector(c.mode === 'setup' ? '.ot-setup' : '.ot-left')

@@ -6,10 +6,18 @@ import { loadBrowserMaia } from 'lib/nosweat/reviewMaia';
 import type { ReviewLine } from 'lib/nosweat/searchSnapshots';
 
 import { decisions, styleMatch, summary, type Decision } from './drillScores';
-import { advance, notation, type Step } from './openingBook';
+import { advance, drillOutcome, initial, notation, type Step } from './openingBook';
 
 export const analysisUrl = (steps: Step[], side: Color) =>
-  '/analysis/pgn/' + encodeURIComponent(notation(steps).replaceAll(' ', '_')) + '?color=' + side;
+  '/analysis/pgn/' +
+  encodeURIComponent(
+    ((steps[0].fen === initial.fen ? '' : '[FEN "' + steps[0].fen + '"]\n\n') + notation(steps)).replaceAll(
+      ' ',
+      '_',
+    ),
+  ) +
+  '?color=' +
+  side;
 
 export class OpeningReview {
   readonly turns: Decision[];
@@ -62,6 +70,7 @@ export class OpeningReview {
     readonly side: Color,
     readonly rating: number,
     private readonly update: Redraw,
+    readonly ending?: ReturnType<typeof drillOutcome>,
   ) {
     this.turns = decisions(steps, start, side);
     this.last = steps.length - 1;
@@ -130,6 +139,15 @@ export class OpeningReview {
     const { signal } = this.cancel;
     try {
       for (let ply = this.first; ply <= this.last; ply++) {
+        // A terminal board has no next move to search. Repetition is history-dependent.
+        if (ply === this.last && this.ending && this.ending !== 'target') {
+          this.evaluations.set(
+            ply,
+            this.ending === 'checkmate' ? { mate: 0, moves: [] } : { cp: 0, moves: [] },
+          );
+          this.publish();
+          break;
+        }
         const turn = this.turns.find(t => t.ply === ply);
         // Full depth-12 candidate coverage on player turns doubles as Lab input.
         const { current } = await this.fish.search(this.steps[ply].fen, [], signal, 12, 0, undefined, 1, {
