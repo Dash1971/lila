@@ -10,9 +10,10 @@ final class LearnUi(helpers: Helpers):
   import helpers.{ *, given }
   import trans.learn as trl
 
-  def openings(using ctx: Context) =
+  def openings(board: play.api.libs.json.JsObject)(using Context) =
     Page(lila.core.i18n.I18nKey.unchecked("muteTrainerTitle").txt())
-      .js(PageModule("learn.openings", Json.obj("destination" -> ctx.pref.destination)))
+      .js(PageModule("learn.openings", board))
+      .flag(_.zoom)
       .css("learn.openings")
       .csp(_.withWebAssembly):
         main(id := "opening-trainer")

@@ -1,5 +1,8 @@
 @import '../../../lib/css/plugin';
 @import '../../../lib/css/theme/board/coords';
+@import '../../../lib/css/layout/uniboard';
+@import '../../../lib/css/component/board-resize';
+@import '../../../lib/css/chess/promotion';
 
 @import '../../../lib/css/component/maia-lab';
 
@@ -322,24 +325,18 @@
     color: var(--mutechess-on-action, #{$c-over});
     filter: brightness(1.08);
   }
-  .ot-progress,
-  .ot-promote {
+  .ot-progress {
     border-radius: 7px;
     background: var(--ot-tint);
     padding: 1rem;
   }
-  .ot-promote {
-    position: absolute;
-    top: 40%;
-    left: 5%;
-    width: 90%;
-    z-index: 210;
-    display: flex;
-    background: $c-bg-box;
+  #promotion-choice {
+    top: 0;
   }
-  .ot-promote button {
-    flex: 1;
-    font-size: 1.25rem;
+  @media (min-width: 781px) {
+    .ot-layout {
+      grid-template-columns: minmax(0, min(var(---col2-uniboard-width), 61%)) minmax(0, 1fr);
+    }
   }
   input {
     accent-color: $c-primary;

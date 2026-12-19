@@ -1,4 +1,3 @@
-import { Chessground } from '@lichess-org/chessground';
 import { uciToMove } from '@lichess-org/chessground/util';
 import {
   attributesModule,
@@ -13,6 +12,7 @@ import {
 import { licon, type LiconValue } from 'lib/licon';
 import { icon, onInsert, initMiniBoardWith, getChessground } from 'lib/view';
 
+import type { BoardPrefs } from './drillBoard';
 import { t } from './drillLibrary';
 import { navigation, libraryView, rating, saveButtons } from './drillPicker';
 import { epd, moveNumber, notation, OpeningBook, type Line } from './openingBook';
@@ -54,27 +54,11 @@ function board(c: Trainer) {
     h('div.main-board', [
       h('div.cg-wrap', {
         hook: {
-          ...onInsert(el => {
-            c.ground = Chessground(el, {
-              blockTouchScroll: true,
-              premovable: { enabled: false },
-              drawable: { enabled: false },
-              addDimensionsCssVarsTo: el,
-            });
-            c.refreshBoard();
-          }),
-          destroy: () => c.ground?.destroy(),
+          ...onInsert(el => c.board.mount(el)),
+          destroy: () => c.board.destroy(),
         },
       }),
-      c.promotion
-        ? h('div.ot-promote', [
-            ...['q', 'r', 'b', 'n'].map(p => button(p.toUpperCase(), () => c.play(c.promotion + p))),
-            button(siteText.cancel, () => {
-              c.promotion = '';
-              c.update();
-            }),
-          ])
-        : null,
+      c.board.promotion.view(),
     ]),
     h('div.ot-foot', [
       h(
@@ -311,7 +295,7 @@ function session(c: Trainer) {
     ]),
     h('p.ot-history', pgn),
     c.error ? button(siteText.retry, () => void c.request(c.canPlay)) : null,
-    c.canPlay && !c.error && !c.promotion && !c.hint
+    c.canPlay && !c.error && !c.board.choosing && !c.hint
       ? button(t('Hint'), () => void c.request(true), '.ot-back')
       : null,
     h('div.ot-actions', [
@@ -361,7 +345,7 @@ function view(c: Trainer) {
   ]);
 }
 
-export async function initModule({ destination }: { destination: boolean }) {
+export async function initModule(pref: BoardPrefs) {
   let root: VNode | Element = document.getElementById('opening-trainer')!;
   const fetchTable = async (name: string) => {
     const res = await fetch(site.asset.url('nosweat/' + name + '.json'));
@@ -379,12 +363,12 @@ export async function initModule({ destination }: { destination: boolean }) {
     );
     return;
   }
-  const c = new Trainer(book, redraw, destination);
+  const c = new Trainer(book, redraw, pref);
   let last = c.mode;
   function redraw() {
     root = patch(root, view(c));
     // The tabs can shift the board without resizing it. Discard the old square coordinates.
-    c.ground?.state.dom.bounds.clear();
+    c.board.ground?.state.dom.bounds.clear();
     if (c.mode !== last && window.innerWidth <= 780)
       document
         .querySelector(c.mode === 'setup' ? '.ot-setup' : '.ot-left')

@@ -1,11 +1,11 @@
-import { opposite, uciToMove } from '@lichess-org/chessground/util';
-import { chessgroundDests } from 'chessops/compat';
+import { opposite } from '@lichess-org/chessground/util';
 
 import { encodeHistory, policy, position } from 'lib/nosweat/core';
 import { loadEnginePreferences } from 'lib/nosweat/engineSettings';
 import { loadBrowserMaia, type MaiaInference } from 'lib/nosweat/reviewMaia';
 import { storage } from 'lib/storage';
 
+import { DrillBoard, type BoardPrefs } from './drillBoard';
 import { Library, t, type Tab } from './drillLibrary';
 import { lineFromText, type Source, type Preset, type Round } from './drillSets';
 import {
@@ -66,17 +66,17 @@ export class Trainer {
   busy = false;
   error = false;
   hint = '';
-  promotion = '';
-  ground?: CgApi;
+  readonly board: DrillBoard;
   review?: OpeningReview;
   nextLine?: Line;
 
   constructor(
     readonly book: OpeningBook,
     readonly redraw: Redraw,
-    readonly destination: boolean,
+    pref: BoardPrefs,
   ) {
     this.library = new Library(book);
+    this.board = new DrillBoard(this, pref);
   }
 
   get current() {
@@ -90,30 +90,8 @@ export class Trainer {
       this.picking || (this.mode === 'drill' && !this.busy && position(this.current.fen).turn === this.side)
     );
   }
-  refreshBoard() {
-    const pos = position(this.current.fen);
-    const enabled = this.canPlay && !this.promotion;
-    this.ground?.set({
-      fen: this.current.fen,
-      orientation: this.orientation,
-      turnColor: pos.turn,
-      check: pos.isCheck(),
-      lastMove: this.current.uci ? uciToMove(this.current.uci) : undefined,
-      movable: {
-        free: false,
-        color: enabled ? pos.turn : undefined,
-        showDests: this.destination,
-        dests: enabled ? chessgroundDests(pos) : new Map(),
-        events: { after: this.onMove },
-      },
-    });
-    const arrow = this.review?.best ?? this.hint;
-    this.ground?.setAutoShapes(
-      arrow ? [{ orig: arrow.slice(0, 2) as Key, dest: arrow.slice(2, 4) as Key, brush: 'green' }] : [],
-    );
-  }
   update() {
-    this.refreshBoard();
+    this.board.sync();
     this.redraw();
   }
   toggle(line: Line) {
@@ -128,11 +106,12 @@ export class Trainer {
   }
   jump(ply: number) {
     this.steps = this.steps.slice(0, ply + 1);
-    this.promotion = '';
-    this.refreshBoard();
+    this.board.clear();
+    this.board.sync();
     this.resetList();
   }
   flip() {
+    this.board.clear();
     this.orientation = opposite(this.orientation);
     this.update();
   }
@@ -256,7 +235,8 @@ export class Trainer {
   rewind(i: number) {
     if (!this.rewindable(i)) return;
     this.steps = this.steps.slice(0, i + 1);
-    this.hint = this.promotion = '';
+    this.hint = '';
+    this.board.clear();
     this.error = false;
     this.mode = 'drill';
     this.progress();
@@ -278,7 +258,8 @@ export class Trainer {
     this.engine?.release();
     this.engine = undefined;
     this.busy = this.error = false;
-    this.hint = this.promotion = '';
+    this.hint = '';
+    this.board.clear();
   }
   finish() {
     this.stop();
@@ -305,21 +286,17 @@ export class Trainer {
     this.review.run();
     this.update();
   }
-  private readonly onMove = (from: Key, to: Key) => {
-    if (!this.canPlay || this.promotion) return;
-    const uci = from + to;
-    if ((to[1] === '1' || to[1] === '8') && this.ground?.state.pieces.get(to)?.role === 'pawn') {
-      this.promotion = uci;
-      this.update();
-    } else this.play(uci);
-  };
   play(uci: string) {
-    this.promotion = this.hint = '';
+    this.hint = '';
     this.error = false;
     const step = advance(position(this.current.fen), uci);
     this.steps.push(step);
+    site.sound.move({ name: step.san.includes('x') ? 'capture' : 'move', filter: 'game' });
+    if (step.san.endsWith('#')) site.sound.play('checkmate');
+    else if (step.san.endsWith('+')) site.sound.play('check');
+    site.sound.saySan(step.san);
     if (this.mode === 'pick') {
-      this.refreshBoard();
+      this.board.sync();
       this.resetList();
     } else this.progress();
   }
@@ -333,11 +310,12 @@ export class Trainer {
     const pos = position(this.current.fen);
     this.endReason = drillOutcome(pos, this.steps, this.count, this.target);
     if (this.endReason === 'target') {
+      this.board.clear();
       this.mode = 'target';
       this.update();
     } else if (this.endReason) this.finish();
     else if (pos.turn !== this.side) void this.request(false);
-    else this.update();
+    else this.board.reply(pos);
   }
   async request(hint: boolean) {
     if (this.busy || this.mode !== 'drill') return;

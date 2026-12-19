@@ -14,7 +14,20 @@ final class Learn(env: Env) extends LilaController(env):
   private def serveIndex(using ctx: Context) = NoBot:
     pageHit
     if env.noSweat.enabled && get("openings").contains("1") then
-      Ok.page(views.learn.openings).map(_.enforceCrossSiteIsolation)
+      val pref = ctx.pref
+      val board = Json.obj(
+        "animationDuration" -> pref.animationMillis,
+        "autoQueen" -> pref.autoQueen,
+        "coords" -> pref.coords,
+        "destination" -> pref.destination,
+        "enablePremove" -> pref.premove,
+        "highlight" -> pref.highlight,
+        "is3d" -> pref.is3d,
+        "moveEvent" -> pref.moveEvent,
+        "resizeHandle" -> pref.resizeHandle,
+        "rookCastle" -> (pref.rookCastle == lila.pref.Pref.RookCastle.YES)
+      )
+      Ok.page(views.learn.openings(board)).map(_.enforceCrossSiteIsolation)
     else
       ctx.me
         .traverse: me =>
