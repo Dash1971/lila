@@ -1401,6 +1401,6 @@ Leave empty to start games from the normal initial position.</string>
     <string name="muteTrainerAccuracy">Accuracy</string>
     <string name="muteTrainerYourMoves">Your moves</string>
     <string name="muteTrainerReviewError">Review unavailable</string>
-    <string name="muteTrainerEvaluate">Select a point to replay the position. Positive scores favour White.</string>
+    <string name="muteTrainerEvaluate">Select a point to replay the position. Positive scores favor White.</string>
     <string name="muteTrainerPlayback">Replay</string>
 </resources>
