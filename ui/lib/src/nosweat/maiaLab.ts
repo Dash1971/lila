@@ -134,7 +134,7 @@ export class MaiaLab {
     if (data.key !== this.key) {
       this.source.hover();
       this.key = data.key;
-      this.selected = '';
+      this.selected = data.drillMove ?? '';
       this.rating = Math.max(600, Math.min(2600, Math.round(data.rating / 100) * 100));
     }
     const view = dialog.view;

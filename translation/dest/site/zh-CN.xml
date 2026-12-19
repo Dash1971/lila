@@ -1346,4 +1346,20 @@
     <string name="muteTrainerError">无法加载开局。</string>
     <string name="muteTrainerThinking">Maia 正在思考…</string>
     <string name="muteTrainerComplete">训练完成</string>
+    <string name="muteTrainerMatch">Maia 棋风匹配</string>
+    <string name="muteTrainerExplain">最能预测你所走棋步的 Maia 等级。训练过短或使用提示可能会影响结果。你的等级分不会改变。</string>
+    <string name="muteTrainerCritical">关键决策</string>
+    <string name="muteTrainerNone">本次训练没有关键决策。</string>
+    <string name="muteTrainerExcellent">妙着</string>
+    <string name="muteTrainerBest">最佳着法</string>
+    <string name="muteTrainerBefore">上一步</string>
+    <string name="muteTrainerAfter">下一步</string>
+    <string name="muteTrainerStyleScore">匹配度</string>
+    <string name="muteTrainerEmptyReview">走一步棋即可查看复盘。</string>
+    <string name="muteTrainerNextLine">下一个开局</string>
+    <string name="muteTrainerAccuracy">准确率</string>
+    <string name="muteTrainerYourMoves">你的着法</string>
+    <string name="muteTrainerReviewError">无法复盘</string>
+    <string name="muteTrainerEvaluate">选择一个点查看局面。正值表示白方占优。</string>
+    <string name="muteTrainerPlayback">回放</string>
 </resources>

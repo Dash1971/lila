@@ -1388,4 +1388,20 @@ Leer lassen, um Partien von der normalen Ausgangsstellung aus zu starten.</strin
     <string name="muteTrainerError">Die Eröffnungen konnten nicht geladen werden.</string>
     <string name="muteTrainerThinking">Maia denkt nach…</string>
     <string name="muteTrainerComplete">Übung abgeschlossen</string>
+    <string name="muteTrainerMatch">Maia-Spielstilvergleich</string>
+    <string name="muteTrainerExplain">Die Maia-Stufe, die deine Züge am besten vorhersagt. Kurze Übungen und Tipps können das Ergebnis verzerren. Deine Wertungszahl bleibt unverändert.</string>
+    <string name="muteTrainerCritical">Kritische Entscheidungen</string>
+    <string name="muteTrainerNone">Keine kritischen Entscheidungen in dieser Übung.</string>
+    <string name="muteTrainerExcellent">Ausgezeichneter Zug</string>
+    <string name="muteTrainerBest">Bester Zug</string>
+    <string name="muteTrainerBefore">Vorheriger Zug</string>
+    <string name="muteTrainerAfter">Nächster Zug</string>
+    <string name="muteTrainerStyleScore">Übereinstimmung</string>
+    <string name="muteTrainerEmptyReview">Spiele einen Zug, um die Auswertung zu sehen.</string>
+    <string name="muteTrainerNextLine">Nächste Eröffnung</string>
+    <string name="muteTrainerAccuracy">Genauigkeit</string>
+    <string name="muteTrainerYourMoves">Deine Züge</string>
+    <string name="muteTrainerReviewError">Auswertung nicht verfügbar</string>
+    <string name="muteTrainerEvaluate">Wähle einen Punkt, um die Stellung zu sehen. Positive Werte bedeuten Vorteil für Weiß.</string>
+    <string name="muteTrainerPlayback">Abspielen</string>
 </resources>

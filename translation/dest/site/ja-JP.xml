@@ -1345,4 +1345,20 @@
     <string name="muteTrainerError">オープニングを読み込めませんでした。</string>
     <string name="muteTrainerThinking">Maia が考えています…</string>
     <string name="muteTrainerComplete">練習完了</string>
+    <string name="muteTrainerMatch">Maia との棋風の一致度</string>
+    <string name="muteTrainerExplain">あなたの指し手を最もよく予測した Maia のレベルです。短い練習やヒントの使用で結果が偏ることがあります。レーティングは変わりません。</string>
+    <string name="muteTrainerCritical">勝負の分かれ目</string>
+    <string name="muteTrainerNone">今回の練習に該当する局面はありません。</string>
+    <string name="muteTrainerExcellent">素晴らしい手</string>
+    <string name="muteTrainerBest">最善手</string>
+    <string name="muteTrainerBefore">前の手</string>
+    <string name="muteTrainerAfter">次の手</string>
+    <string name="muteTrainerStyleScore">一致度</string>
+    <string name="muteTrainerEmptyReview">一手指すと振り返りができます。</string>
+    <string name="muteTrainerNextLine">次のオープニング</string>
+    <string name="muteTrainerAccuracy">正確さ</string>
+    <string name="muteTrainerYourMoves">あなたの指し手</string>
+    <string name="muteTrainerReviewError">振り返りを表示できません</string>
+    <string name="muteTrainerEvaluate">点を選ぶと局面を再現できます。プラスの評価は白有利です。</string>
+    <string name="muteTrainerPlayback">再生</string>
 </resources>

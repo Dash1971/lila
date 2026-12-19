@@ -1346,4 +1346,20 @@ FEN 포지션을 생성하기 위해 %s를 사용할 수 있습니다.
     <string name="muteTrainerError">오프닝을 불러올 수 없습니다.</string>
     <string name="muteTrainerThinking">Maia가 생각 중입니다…</string>
     <string name="muteTrainerComplete">훈련 완료</string>
+    <string name="muteTrainerMatch">Maia 플레이 스타일 일치도</string>
+    <string name="muteTrainerExplain">내 수를 가장 잘 예측한 Maia 레벨입니다. 짧은 훈련이나 힌트는 결과에 영향을 줄 수 있습니다. 레이팅은 변하지 않습니다.</string>
+    <string name="muteTrainerCritical">중요한 선택</string>
+    <string name="muteTrainerNone">이번 훈련에는 중요한 선택이 없었습니다.</string>
+    <string name="muteTrainerExcellent">훌륭한 수</string>
+    <string name="muteTrainerBest">최선의 수</string>
+    <string name="muteTrainerBefore">이전 수</string>
+    <string name="muteTrainerAfter">다음 수</string>
+    <string name="muteTrainerStyleScore">일치도</string>
+    <string name="muteTrainerEmptyReview">한 수를 두면 복기할 수 있습니다.</string>
+    <string name="muteTrainerNextLine">다음 오프닝</string>
+    <string name="muteTrainerAccuracy">정확도</string>
+    <string name="muteTrainerYourMoves">내가 둔 수</string>
+    <string name="muteTrainerReviewError">복기할 수 없습니다</string>
+    <string name="muteTrainerEvaluate">점을 선택하면 해당 국면을 볼 수 있습니다. 양수는 백이 유리하다는 뜻입니다.</string>
+    <string name="muteTrainerPlayback">재생</string>
 </resources>

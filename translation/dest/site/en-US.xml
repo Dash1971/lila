@@ -1101,4 +1101,20 @@ Leave empty to start games from the normal initial position.</string>
     <string name="muteTrainerError">Could not load the openings.</string>
     <string name="muteTrainerThinking">Maia is thinking…</string>
     <string name="muteTrainerComplete">Drill complete</string>
+    <string name="muteTrainerMatch">Maia Playing Style Match</string>
+    <string name="muteTrainerExplain">The Maia level that best predicts your moves. Short drills and hints can skew the result. Your rating stays the same.</string>
+    <string name="muteTrainerCritical">Critical decisions</string>
+    <string name="muteTrainerNone">No critical decisions in this drill.</string>
+    <string name="muteTrainerExcellent">Excellent move</string>
+    <string name="muteTrainerBest">Best move</string>
+    <string name="muteTrainerBefore">Previous move</string>
+    <string name="muteTrainerAfter">Next move</string>
+    <string name="muteTrainerStyleScore">Match score</string>
+    <string name="muteTrainerEmptyReview">Play a move to see your review.</string>
+    <string name="muteTrainerNextLine">Next opening</string>
+    <string name="muteTrainerAccuracy">Accuracy</string>
+    <string name="muteTrainerYourMoves">Your moves</string>
+    <string name="muteTrainerReviewError">Review unavailable</string>
+    <string name="muteTrainerEvaluate">Select a point to replay the position. Positive scores favour White.</string>
+    <string name="muteTrainerPlayback">Replay</string>
 </resources>

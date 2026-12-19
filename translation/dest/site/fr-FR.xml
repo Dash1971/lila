@@ -1387,4 +1387,20 @@ Laissez vide pour commencer les parties à partir de la position initiale normal
     <string name="muteTrainerError">Impossible de charger les ouvertures.</string>
     <string name="muteTrainerThinking">Maia réfléchit…</string>
     <string name="muteTrainerComplete">Exercice terminé</string>
+    <string name="muteTrainerMatch">Style de jeu le plus proche chez Maia</string>
+    <string name="muteTrainerExplain">Le niveau de Maia qui prédit le mieux vos coups. Les exercices courts et les indices peuvent fausser le résultat. Votre classement reste inchangé.</string>
+    <string name="muteTrainerCritical">Décisions clés</string>
+    <string name="muteTrainerNone">Aucune décision clé dans cet exercice.</string>
+    <string name="muteTrainerExcellent">Excellent coup</string>
+    <string name="muteTrainerBest">Meilleur coup</string>
+    <string name="muteTrainerBefore">Coup précédent</string>
+    <string name="muteTrainerAfter">Coup suivant</string>
+    <string name="muteTrainerStyleScore">Similarité</string>
+    <string name="muteTrainerEmptyReview">Jouez un coup pour voir le bilan.</string>
+    <string name="muteTrainerNextLine">Ouverture suivante</string>
+    <string name="muteTrainerAccuracy">Précision</string>
+    <string name="muteTrainerYourMoves">Vos coups</string>
+    <string name="muteTrainerReviewError">Bilan indisponible</string>
+    <string name="muteTrainerEvaluate">Sélectionnez un point pour revoir la position. Les valeurs positives favorisent les Blancs.</string>
+    <string name="muteTrainerPlayback">Lecture</string>
 </resources>

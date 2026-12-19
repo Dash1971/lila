@@ -15,6 +15,7 @@ import { icon, onInsert, initMiniBoardWith, getChessground } from 'lib/view';
 
 import { epd, notation, OpeningBook, type Line } from './openingBook';
 import { Trainer } from './openingCtrl';
+import { controls, review } from './openingReviewView';
 
 const patch = init([attributesModule, classModule, eventListenersModule, propsModule]);
 const siteText = i18n.site;
@@ -39,8 +40,15 @@ function favorite(c: Trainer, l: Line) {
 
 function board(c: Trainer) {
   const pick = c.mode === 'pick';
+  const r = c.review;
+  const grades = r?.report.grades;
   const notationBar = (el: HTMLElement) => {
-    el.scrollLeft = el.scrollWidth;
+    const active = el.querySelector<HTMLElement>('.active');
+    el.scrollLeft = r
+      ? active
+        ? active.offsetLeft - el.clientWidth / 2 + active.offsetWidth / 2
+        : 0
+      : el.scrollWidth;
   };
   return h('div.ot-left', [
     h('div.main-board', [
@@ -78,13 +86,18 @@ function board(c: Trainer) {
               h(
                 'button',
                 {
-                  attrs: { disabled: !pick },
-                  on: { click: () => c.jump(i + 1) },
+                  class: {
+                    active: r ? r.ply === i + 1 : i === c.steps.length - 2,
+                    [grades?.find(g => g.turn.ply === i)?.quality ?? 'neutral']: true,
+                  },
+                  attrs: { disabled: !pick && !r },
+                  on: { click: () => (r ? r.seek(i + 1) : c.jump(i + 1)) },
                 },
                 (i % 2 ? '' : i / 2 + 1 + '. ') + step.san,
               ),
             ),
       ),
+      r && r.turns.length ? controls(r) : null,
       pick
         ? button(siteText.takeback, () => c.jump(Math.max(0, c.steps.length - 2)), '.ot-icon', licon.Back)
         : null,
@@ -268,7 +281,7 @@ function settings(c: Trainer) {
   ]);
 }
 function session(c: Trainer) {
-  const drill = c.mode === 'drill';
+  if (c.review) return review(c, c.review);
   const status = c.error ? siteText.engineFailed : c.busy ? t('Thinking') : siteText.yourTurn;
   const pgn = notation(c.steps);
   return h('section.ot-setup', [
@@ -276,40 +289,23 @@ function session(c: Trainer) {
     h('h2', c.choice.name),
     h('div.ot-tag', [h('strong', siteText[c.side]), 'Maia ' + c.rating]),
     h('div.ot-progress', [
-      h(
-        'strong',
-        { attrs: { 'aria-live': 'polite' } },
-        drill ? status : c.count >= c.length ? t('Complete') : t('Review'),
-      ),
+      h('strong', { attrs: { 'aria-live': 'polite' } }, status),
       h('span', c.count + ' / ' + c.length),
     ]),
     h('p', pgn),
-    drill && c.error ? button(siteText.retry, () => void c.request(c.canPlay)) : null,
-    drill && c.canPlay && !c.error && !c.promotion && !c.hint
+    c.error ? button(siteText.retry, () => void c.request(c.canPlay)) : null,
+    c.canPlay && !c.error && !c.promotion && !c.hint
       ? button(t('Hint'), () => void c.request(true), '.ot-back')
       : null,
-    !drill && pgn
-      ? h(
-          'a',
-          {
-            attrs: {
-              href: '/analysis/pgn/' + encodeURIComponent(pgn.replaceAll(' ', '_')) + '?color=' + c.side,
-            },
-          },
-          siteText.analysis,
-        )
-      : null,
     button(t('Settings'), () => c.setup(), '.ot-back'),
-    drill
-      ? button(t('Finish'), () => c.finish(), '.ot-primary')
-      : button(t('Again'), () => c.start(), '.ot-primary'),
+    button(t('Finish'), () => c.finish(), '.ot-primary'),
   ]);
 }
 function view(c: Trainer) {
   const pick = c.mode === 'pick';
   return h('main#opening-trainer', [
     h('div.ot-heading', [
-      h('h1', t('Title')),
+      h('h1', t(c.review ? 'Review' : 'Title')),
       pick
         ? button(
             c.savedOnly ? t('All') : '☆  ' + t('Saved') + '  ' + c.saved.size,
@@ -354,7 +350,7 @@ export async function initModule({ destination }: { destination: boolean }) {
     root = patch(root, view(c));
     if (c.mode !== last && window.innerWidth <= 780)
       document
-        .querySelector(c.mode === 'setup' || c.mode === 'review' ? '.ot-setup' : '.ot-left')
+        .querySelector(c.mode === 'setup' ? '.ot-setup' : '.ot-left')
         ?.scrollIntoView({ block: 'nearest' });
     last = c.mode;
   }

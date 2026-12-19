@@ -1388,4 +1388,20 @@ Déjalo vacío para empezar las partidas desde la posición inicial habitual.</s
     <string name="muteTrainerError">No se pudieron cargar las aperturas.</string>
     <string name="muteTrainerThinking">Maia está pensando…</string>
     <string name="muteTrainerComplete">Ejercicio completado</string>
+    <string name="muteTrainerMatch">Afinidad de estilo con Maia</string>
+    <string name="muteTrainerExplain">El nivel de Maia que mejor predice tus jugadas. Los ejercicios cortos y las pistas pueden sesgar el resultado. Tu puntuación no cambia.</string>
+    <string name="muteTrainerCritical">Decisiones críticas</string>
+    <string name="muteTrainerNone">No hubo decisiones críticas en este ejercicio.</string>
+    <string name="muteTrainerExcellent">Jugada excelente</string>
+    <string name="muteTrainerBest">Mejor jugada</string>
+    <string name="muteTrainerBefore">Jugada anterior</string>
+    <string name="muteTrainerAfter">Jugada siguiente</string>
+    <string name="muteTrainerStyleScore">Afinidad</string>
+    <string name="muteTrainerEmptyReview">Haz una jugada para ver el análisis.</string>
+    <string name="muteTrainerNextLine">Siguiente apertura</string>
+    <string name="muteTrainerAccuracy">Precisión</string>
+    <string name="muteTrainerYourMoves">Tus jugadas</string>
+    <string name="muteTrainerReviewError">Análisis no disponible</string>
+    <string name="muteTrainerEvaluate">Elige un punto para ver la posición. Los valores positivos favorecen a las blancas.</string>
+    <string name="muteTrainerPlayback">Reproducir</string>
 </resources>

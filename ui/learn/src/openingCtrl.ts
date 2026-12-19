@@ -7,6 +7,7 @@ import { loadBrowserMaia, type MaiaInference } from 'lib/nosweat/reviewMaia';
 import { storage } from 'lib/storage';
 
 import { advance, epd, initial, played, rehearsal, sample, type Line, type OpeningBook } from './openingBook';
+import { OpeningReview } from './openingReview';
 
 export class Trainer {
   mode: 'pick' | 'setup' | 'drill' | 'review' = 'pick';
@@ -33,6 +34,8 @@ export class Trainer {
   hint = '';
   promotion = '';
   ground?: CgApi;
+  review?: OpeningReview;
+  nextLine?: Line;
 
   constructor(
     readonly book: OpeningBook,
@@ -41,7 +44,7 @@ export class Trainer {
   ) {}
 
   get current() {
-    return this.steps[this.steps.length - 1];
+    return this.review?.current ?? this.steps[this.steps.length - 1];
   }
   get count() {
     return played(this.steps, this.startPly, this.side);
@@ -69,10 +72,9 @@ export class Trainer {
         events: { after: this.onMove },
       },
     });
+    const arrow = this.review?.best ?? this.hint;
     this.ground?.setAutoShapes(
-      this.hint
-        ? [{ orig: this.hint.slice(0, 2) as Key, dest: this.hint.slice(2, 4) as Key, brush: 'green' }]
-        : [],
+      arrow ? [{ orig: arrow.slice(0, 2) as Key, dest: arrow.slice(2, 4) as Key, brush: 'green' }] : [],
     );
   }
   update() {
@@ -128,6 +130,8 @@ export class Trainer {
     this.progress();
   }
   stop() {
+    this.review?.stop();
+    this.review = undefined;
     this.generation++;
     this.engine?.release();
     this.engine = undefined;
@@ -137,6 +141,16 @@ export class Trainer {
   finish() {
     this.stop();
     this.mode = 'review';
+    this.review = new OpeningReview(this.steps, this.startPly, this.side, this.rating, () => this.update());
+
+    const lines = this.book.find(
+      this.searchSteps[this.searchSteps.length - 1].fen,
+      this.query,
+      this.order,
+      this.savedOnly ? this.saved : undefined,
+    );
+    this.nextLine = lines.length > 1 ? lines[(lines.indexOf(this.choice) + 1) % lines.length] : undefined;
+    this.review.run();
     this.update();
   }
   private readonly onMove = (from: Key, to: Key) => {

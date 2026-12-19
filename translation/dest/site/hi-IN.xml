@@ -1210,4 +1210,20 @@
     <string name="muteTrainerComplete">अभ्यास पूरा हुआ</string>
   <string name="showMore">और दिखाएँ</string>
   <string name="clearSearch">खोज साफ़ करें</string>
+    <string name="muteTrainerMatch">Maia से खेल शैली का मेल</string>
+    <string name="muteTrainerExplain">Maia का वह स्तर जो आपकी चालों का सबसे सटीक अनुमान लगाता है। छोटे अभ्यास और संकेत नतीजे को प्रभावित कर सकते हैं। आपकी रेटिंग नहीं बदलती।</string>
+    <string name="muteTrainerCritical">निर्णायक फ़ैसले</string>
+    <string name="muteTrainerNone">इस अभ्यास में कोई निर्णायक फ़ैसला नहीं था।</string>
+    <string name="muteTrainerExcellent">बेहतरीन चाल</string>
+    <string name="muteTrainerBest">सर्वश्रेष्ठ चाल</string>
+    <string name="muteTrainerBefore">पिछली चाल</string>
+    <string name="muteTrainerAfter">अगली चाल</string>
+    <string name="muteTrainerStyleScore">मेल का स्कोर</string>
+    <string name="muteTrainerEmptyReview">समीक्षा देखने के लिए एक चाल चलें।</string>
+    <string name="muteTrainerNextLine">अगली ओपनिंग</string>
+    <string name="muteTrainerAccuracy">सटीकता</string>
+    <string name="muteTrainerYourMoves">आपकी चालें</string>
+    <string name="muteTrainerReviewError">समीक्षा उपलब्ध नहीं है</string>
+    <string name="muteTrainerEvaluate">स्थिति फिर से देखने के लिए कोई बिंदु चुनें। धनात्मक अंक सफ़ेद की बढ़त दिखाते हैं।</string>
+    <string name="muteTrainerPlayback">फिर चलाएँ</string>
 </resources>

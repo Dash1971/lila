@@ -1470,4 +1470,20 @@
     <string name="muteTrainerError">Не удалось загрузить дебюты.</string>
     <string name="muteTrainerThinking">Maia думает…</string>
     <string name="muteTrainerComplete">Тренировка завершена</string>
+    <string name="muteTrainerMatch">Сходство стиля игры с Maia</string>
+    <string name="muteTrainerExplain">Уровень Maia, который лучше всего предсказывает ваши ходы. Короткие тренировки и подсказки могут исказить результат. Ваш рейтинг не изменится.</string>
+    <string name="muteTrainerCritical">Ключевые решения</string>
+    <string name="muteTrainerNone">В этой тренировке не было ключевых решений.</string>
+    <string name="muteTrainerExcellent">Отличный ход</string>
+    <string name="muteTrainerBest">Лучший ход</string>
+    <string name="muteTrainerBefore">Предыдущий ход</string>
+    <string name="muteTrainerAfter">Следующий ход</string>
+    <string name="muteTrainerStyleScore">Степень сходства</string>
+    <string name="muteTrainerEmptyReview">Сделайте ход, чтобы увидеть разбор.</string>
+    <string name="muteTrainerNextLine">Следующий дебют</string>
+    <string name="muteTrainerAccuracy">Точность</string>
+    <string name="muteTrainerYourMoves">Ваши ходы</string>
+    <string name="muteTrainerReviewError">Разбор недоступен</string>
+    <string name="muteTrainerEvaluate">Выберите точку для просмотра позиции. Положительная оценка означает преимущество белых.</string>
+    <string name="muteTrainerPlayback">Воспроизвести</string>
 </resources>
