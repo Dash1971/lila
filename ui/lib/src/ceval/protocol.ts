@@ -13,6 +13,7 @@ export class Protocol {
   private completedEval?: LocalEval;
   private gameId?: string;
   private expectedPvs = 1;
+  private skipPrintout = false;
   private nextWork?: Work;
   private send: ((cmd: string) => void) | undefined;
   private options: Map<string, string | number> = new Map<string, string>();
@@ -132,9 +133,10 @@ export class Protocol {
       const pivot = this.work.threatMode ? 0 : 1;
       const ev = this.work.ply % 2 === pivot ? -povEv : povEv;
 
-      // For now, ignore most upperbound/lowerbound messages.
+      // Ignore a printout whose primary pv is a bound or regresses in depth, including its other pvs.
       // However non-primary pvs may only have an upperbound.
-      if (evalType && multiPv === 1) return;
+      if (multiPv === 1) this.skipPrintout = !!evalType || depth < (this.currentEval?.depth ?? 0);
+      if (this.skipPrintout) return;
 
       const pvData = {
         moves,

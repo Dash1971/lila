@@ -25,12 +25,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: Dash1971/mute-chess
-          ref: d9912c191de881f89f74c536cdb691f4c8563fb1
+          ref: a7105338efbc871ead725897f489465922f0ef40
           path: mute-chess
       - name: Check the unchanged WebSocket patch
         run: |
           git init /tmp/lila-ws
-          git -C /tmp/lila-ws fetch --depth=1 https://github.com/lichess-org/lila-ws.git 5089b84b5fe2da3f3e9e69d29363115cfddfc758
+          git -C /tmp/lila-ws fetch --depth=1 https://github.com/lichess-org/lila-ws.git c67d5530b9470c1134cc566c474cf9500b21abb6
           git -C /tmp/lila-ws checkout --detach FETCH_HEAD
           git -C /tmp/lila-ws apply --check "$GITHUB_WORKSPACE/mute-chess/deploy/lila/patches/lila-ws-bind-address.patch"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6

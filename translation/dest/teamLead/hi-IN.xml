@@ -13,4 +13,5 @@
   <string name="youWayWantToLinkOneOfTheseTournaments">मैं टीम का नेतृत्व करता हूं</string>
   <string name="closeTeam">टीम को बंद करें</string>
   <string name="closeTeamDescription">टीम को हमेशा के लिए बंद कर देता है।</string>
+  <string name="editTeam">टीम संपादित करें</string>
 </resources>

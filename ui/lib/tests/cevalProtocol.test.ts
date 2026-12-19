@@ -40,7 +40,12 @@ function fixture() {
   protocol.received('readyok');
   const line = (depth: number, rank: number, move: string) =>
     protocol.received(`info depth ${depth} multipv ${rank} score cp 20 nodes 100 time 1 pv ${move}`);
-  return { emitted, line, finish: (move: string) => protocol.received('bestmove ' + move) };
+  return {
+    emitted,
+    line,
+    raw: (command: string) => protocol.received(command),
+    finish: (move: string) => protocol.received('bestmove ' + move),
+  };
 }
 test('Stockfish skipped-depth and same-depth rank changes keep two distinct current choices', () => {
   const { emitted, line } = fixture();
@@ -109,3 +114,24 @@ test('a timed stop retains the last complete MultiPV iteration instead of a part
     ['e2e4', 'd2d4'],
   );
 });
+
+for (const bound of ['lowerbound', 'upperbound']) {
+  test(`a ${bound} primary discards the entire printout without replacing complete candidates`, () => {
+    const { emitted, line, raw, finish } = fixture();
+    line(12, 1, 'e2e4');
+    line(12, 2, 'd2d4');
+    const count = emitted.length;
+    raw(`info depth 12 multipv 1 score cp 30 ${bound} nodes 100 time 1 pv g1f3`);
+    line(12, 2, 'c2c4');
+    assert.equal(emitted.length, count);
+    line(13, 1, 'd2d4');
+    line(13, 2, 'e2e4');
+    assert.equal(emitted.length, count + 1);
+    finish('d2d4');
+    assert.equal(emitted.at(-1)!.depth, 13);
+    assert.deepEqual(
+      emitted.at(-1)!.pvs.map(pv => pv.moves[0]),
+      ['d2d4', 'e2e4'],
+    );
+  });
+}

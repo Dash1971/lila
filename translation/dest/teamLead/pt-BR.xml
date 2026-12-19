@@ -33,4 +33,5 @@
   <string name="oneTeamPerLine">Uma equipe por linha. Use o preenchimento automático.</string>
   <string name="numberOfLeadsPerTeam">Número de líderes por equipe. A soma da pontuação deles é a pontuação da equipe.</string>
   <string name="numberOfLeadsPerTeamHelp">Você não deve mudar esse valor após o torneio ter começado!</string>
+  <string name="editTeam">Editar equipe</string>
 </resources>

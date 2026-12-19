@@ -9,7 +9,7 @@ class NoSweatStructuredDataTest extends munit.FunSuite:
   test("upstream untrusted JSON serializer preserves values without executable markup"):
     val attack = "</script><script id=structured-data-probe>alert(1)</script>"
     val original = Json.obj("description" -> attack, attack -> Json.arr(attack, "quotes \" & < >"))
-    val encoded = lila.common.String.html.safeJsonValue(original).value
+    val encoded = scalalib.json.Json.safeStringify(original).value
     assert(!encoded.contains("<"), encoded)
     assertEquals(Json.parse(encoded), original)
 

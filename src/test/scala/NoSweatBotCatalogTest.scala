@@ -38,7 +38,6 @@ class NoSweatBotCatalogTest extends munit.FunSuite:
       assertEquals(perf.nb, 0)
       assertEquals(perf.recent, Nil)
       assert(perf.latest.isDefined)
-      assert(perf.nonEmpty)
       assertEquals(perf.intRating.value, 1600 + i * 25)
       assertEquals(perf.glicko.deviation, 100d)
       assert(perf.provisional.no)

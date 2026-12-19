@@ -79,4 +79,9 @@
   <string name="onlyTitled">केवल शीर्षक वाले खिलाड़ी</string>
   <string name="onlyTitledHelp">टूर्नामेंट में शामिल होने के लिए एक आधिकारिक शीर्षक की आवश्यकता है</string>
   <string name="allowBotAccounts">बॉट खातों को अनुमति दें</string>
+  <string name="yearly">वार्षिक</string>
+  <string name="monthly">मासिक</string>
+  <string name="weekly">साप्ताहिक</string>
+  <string name="daily">दैनिक</string>
+  <string name="marathon">मैराथन</string>
 </resources>

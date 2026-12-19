@@ -28,4 +28,6 @@
   <string name="top10Rating">शीर्ष 10 रेटिंग</string>
   <string name="unrated">बिना रेटेड</string>
   <string name="allBroadcastsByMonth">सभी प्रसारण महीने के अनुसार देखें</string>
+  <string name="pinned">पिन किए गए</string>
+  <string name="pinPlayersHint">केवल उनके खेल यहाँ दिखाने के लिए प्रसारण के खिलाड़ियों को पिन करें</string>
 </resources>

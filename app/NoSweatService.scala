@@ -99,7 +99,7 @@ final class NoSweatService(env: Env, ws: StandaloneWSClient)(using ec: Executor)
           NoSweatError(503, "No opponent within 200 rating points is available. Please try again shortly.")
         )
       else
-        val id = eligible(scalalib.SecureRandom.nextInt(eligible.size))
+        val id = eligible(scalalib.SecureRandom.nextInt(eligible.size).orZero)
         env.user.api
           .byIdWithPerf(id, key)
           .flatMap:
@@ -677,7 +677,7 @@ final class NoSweatService(env: Env, ws: StandaloneWSClient)(using ec: Executor)
             requestedColor = (data \ "color").asOpt[String].getOrElse("random")
             _ = requireThat(Set("random", "white", "black").contains(requestedColor), 400, "Invalid color")
             humanColor = Color.fromWhite(
-              if requestedColor == "random" then scalalib.SecureRandom.nextInt(2) == 0
+              if requestedColor == "random" then scalalib.SecureRandom.nextInt(2).contains(0)
               else requestedColor == "white"
             )
             id <- env.game.idGenerator.game
@@ -794,7 +794,7 @@ final class NoSweatService(env: Env, ws: StandaloneWSClient)(using ec: Executor)
                   control <- activityState.byId[Bdoc]("public")
                   admitted = control.flatMap(_.getAsOpt[Long]("admitted")).getOrElse(0L)
                   key = lila.bot.PublicBotActivity.speed(admitted)
-                  first = available(scalalib.SecureRandom.nextInt(available.size))
+                  first = available(scalalib.SecureRandom.nextInt(available.size).orZero)
                   whiteOpt <- env.user.api.byIdWithPerf(first, key)
                   _ <- whiteOpt match
                     case Some(white) if white.user.isBot && white.user.enabled.yes =>
