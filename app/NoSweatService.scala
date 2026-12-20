@@ -938,7 +938,9 @@ final class NoSweatService(env: Env, ws: StandaloneWSClient)(using ec: Executor)
                       "clock" -> game.clock.map(c =>
                         Json.obj(
                           "initial" -> c.config.limitSeconds.value,
-                          "increment" -> c.config.incrementSeconds.value
+                          "increment" -> c.config.incrementSeconds.value,
+                          // The live state already subtracts the time since the last move.
+                          "turnStartMs" -> c.players(game.turnColor).remaining.millis
                         )
                       ),
                       "state" -> state
