@@ -41,7 +41,9 @@ final class NoSweatService(env: Env, ws: StandaloneWSClient)(using ec: Executor)
     if doc.getAsOpt[TourId]("arena").isDefined then doc.getAsOpt[List[UserId]]("managed").getOrElse(Nil).toSet
     else if automatic(doc) then List("white", "black").flatMap(doc.getAsOpt[UserId]).toSet
     else doc.getAsOpt[UserId]("bot").toSet
+  private val reviewedDraws = java.util.concurrent.ConcurrentHashMap.newKeySet[GameId]()
   private def disconnectBot(id: GameId): Unit =
+    reviewedDraws.remove(id)
     Option(connectedBots.remove(id)).foreach: colors =>
       colors.foreach: color =>
         lila.common.Bus.pub(lila.core.round.Tell(id, lila.core.round.RoundBus.BotConnected(color, false)))
@@ -878,6 +880,29 @@ final class NoSweatService(env: Env, ws: StandaloneWSClient)(using ec: Executor)
         case error => failGame(id, "automatic_admission_failure").flatMap(_ => fufail(error))
     yield ()
 
+  // A human can move while Stockfish thinks. Never hold up game polling or the Maia move queue.
+  private def reviewDraw(game: GameModel, bot: UserId): Unit =
+    game
+      .player(bot)
+      .foreach: player =>
+        val opponent = game.opponent(player.color)
+        if !opponent.isOfferingDraw then
+          reviewedDraws.remove(game.id)
+          ()
+        else if game.drawable && !opponent.userId.exists(botIds) &&
+          reviewedDraws.add(game.id)
+        then
+          val fen = chess.format.Fen.write(game.chess).value
+          val answer =
+            if game.turnColor == player.color then fuFalse
+            else
+              adapter("/draw", Json.obj("fen" -> fen), 4.seconds)
+                .map(result => (result \ "accept").as[Boolean])
+                .recover { case scala.util.control.NonFatal(_) => false }
+          answer.foreach: accept =>
+            val reply = lila.round.RoundAsyncActor.MaiaDrawReply(player.id, game.ply.value, fen, accept)
+            env.round.roundSocket.rounds.tell(game.id, reply)
+
   def games(instance: Option[String]): Fu[JsValue] =
     val pollingInstance = instance.filter(_.matches("[0-9a-f-]{36}"))
     val restarted = pollingInstance
@@ -924,6 +949,7 @@ final class NoSweatService(env: Env, ws: StandaloneWSClient)(using ec: Executor)
                 else snapshot
                 val healthyPoll = pollingInstance.isDefined && !restarted && botIds(bot)
                 val claimBot = Option.when(healthyPoll && !isAutomatic)(bot)
+                claimBot.filter(managed.contains).foreach(reviewDraw(game, _))
                 env.round
                   .noSweatCheckGame(game, claimBot, healthyPoll)
                   .map: _ =>
