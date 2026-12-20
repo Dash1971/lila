@@ -14,7 +14,12 @@ object noSweatBot:
     val opening = (bot \ "opening" \ "full_moves").asOpt[Int].getOrElse(0)
     val timing = !legacyTiming || (personality \ "humanTiming").as[Boolean]
     val history = (personality \ "history").as[Boolean]
-    val style = (personality \ "timingStyle").as[String].replace('-', ' ')
+    val style = (personality \ "timingStyle").as[String] match
+      case "very-fast" => "muteTimingVeryFast"
+      case "fast" => "fast"
+      case "slow" => "slow"
+      case "very-slow" => "muteTimingVerySlow"
+      case _ => "normal"
     div(cls := "nosweat-bot-policy")(
       h2(I18nKey.unchecked("muteBotSettings").txt()),
       table(
@@ -41,7 +46,7 @@ object noSweatBot:
           ),
           tr(
             th(I18nKey.unchecked("muteTimingStyle").txt()),
-            td(style + (if timing then "" else " (inactive)"))
+            td(I18nKey.unchecked(style).txt())
           ),
           (opening > 0).option(tr(th("Opening"), td(s"Full sampling for the first $opening moves")))
         )

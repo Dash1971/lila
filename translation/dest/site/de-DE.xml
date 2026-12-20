@@ -1109,8 +1109,10 @@ Leer lassen, um Partien von der normalen Ausgangsstellung aus zu starten.</strin
     <string name="muteMoveHistory">Gespielte Züge</string>
     <string name="muteSignIn">Anmelden</string>
     <string name="muteUserName">Benutzername</string>
-    <string name="muteOn">on</string>
-    <string name="muteOff">off</string>
+    <string name="muteOn">Ein</string>
+    <string name="muteOff">Aus</string>
+    <string name="muteTimingVeryFast">Sehr schnell</string>
+    <string name="muteTimingVerySlow">Sehr langsam</string>
     <string name="muteFast">Schnell</string>
     <string name="muteBalanced">Ausgewogen</string>
     <string name="muteThorough">Gründlich</string>

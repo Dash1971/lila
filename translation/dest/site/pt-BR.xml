@@ -1103,8 +1103,10 @@ Deixe em branco para começar as partidas na posição inicial padrão.</string>
     <string name="muteMoveHistory">Movimentos realizados</string>
     <string name="muteSignIn">Entrar</string>
     <string name="muteUserName">Nome de usuário</string>
-    <string name="muteOn">on</string>
-    <string name="muteOff">off</string>
+    <string name="muteOn">Ativado</string>
+    <string name="muteOff">Desativado</string>
+    <string name="muteTimingVeryFast">Muito rápido</string>
+    <string name="muteTimingVerySlow">Muito lento</string>
     <string name="muteFast">Rápida</string>
     <string name="muteBalanced">Equilibrada</string>
     <string name="muteThorough">Detalhada</string>

@@ -1191,8 +1191,10 @@
     <string name="muteMoveHistory">Сделано ходов</string>
     <string name="muteSignIn">Войти</string>
     <string name="muteUserName">Имя пользователя</string>
-    <string name="muteOn">on</string>
-    <string name="muteOff">off</string>
+    <string name="muteOn">Вкл.</string>
+    <string name="muteOff">Выкл.</string>
+    <string name="muteTimingVeryFast">Очень быстрая</string>
+    <string name="muteTimingVerySlow">Очень медленная</string>
     <string name="muteFast">Быстрый</string>
     <string name="muteBalanced">Сбалансированный</string>
     <string name="muteThorough">Подробный</string>

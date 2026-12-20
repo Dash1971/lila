@@ -1108,8 +1108,10 @@ Leave empty to start games from the normal initial position.</string>
     <string name="muteMoveHistory">Moves played</string>
     <string name="muteSignIn">Sign in</string>
     <string name="muteUserName">Username</string>
-    <string name="muteOn">on</string>
-    <string name="muteOff">off</string>
+    <string name="muteOn">On</string>
+    <string name="muteOff">Off</string>
+    <string name="muteTimingVeryFast">Very fast</string>
+    <string name="muteTimingVerySlow">Very slow</string>
     <string name="muteFast">Fast</string>
     <string name="muteBalanced">Balanced</string>
     <string name="muteThorough">Thorough</string>
