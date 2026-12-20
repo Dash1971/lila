@@ -6,10 +6,13 @@ import play.api.libs.json.*
 import lila.app.UiEnv.{ *, given }
 
 object noSweatBot:
+  // Only the legacy fallback honours the original per-bot timing switch.
+  private val legacyTiming = sys.env.get("MAIA_TIMING").contains("v4")
+
   def apply(bot: JsObject)(using Context): Frag =
     val personality = (bot \ "personality").as[JsObject]
     val opening = (bot \ "opening" \ "full_moves").asOpt[Int].getOrElse(0)
-    val timing = (personality \ "humanTiming").as[Boolean]
+    val timing = !legacyTiming || (personality \ "humanTiming").as[Boolean]
     val history = (personality \ "history").as[Boolean]
     val style = (personality \ "timingStyle").as[String].replace('-', ' ')
     div(cls := "nosweat-bot-policy")(
