@@ -973,7 +973,7 @@ final class NoSweatService(env: Env, ws: StandaloneWSClient)(using ec: Executor)
                     )
           .map(Json.toJson(_))
 
-  def move(id: GameId, ply: Int, uci: String, timing: JsObject): Funit =
+  def move(id: GameId, ply: Int, uci: String, timing: JsObject, resignFen: Option[String]): Funit =
     for
       record <- records.byId[Bdoc](id)
       doc = record.getOrElse(throw NoSweatError(404, "No club game"))
@@ -991,15 +991,30 @@ final class NoSweatService(env: Env, ws: StandaloneWSClient)(using ec: Executor)
         409,
         "Game position changed"
       )
-      _ <- env.bot.player.apply(p, uci, Some(false))(using Me(bot.get))(using lila.core.round.ApiMove.bot)
-      _ <- records.update.one(
-        bid(id),
-        set(
-          s"moves.$ply" -> Json.stringify(
-            Json.obj("move" -> uci, "timing" -> timing, "at" -> nowInstant.toString)
+      _ <- resignFen match
+        case Some(fen) =>
+          val request = lila.round.RoundAsyncActor.MaiaResign(p.playerId, ply, fen)
+          requireThat(
+            !automatic(doc) && doc.getAsOpt[TourId]("arena").isEmpty && request.current(p),
+            409,
+            "Game position changed"
           )
-        )
-      )
+          env.round.roundSocket.rounds.tell(id, request)
+          funit
+        case None =>
+          for
+            _ <- env.bot.player.apply(p, uci, Some(false))(using Me(bot.get))(using
+              lila.core.round.ApiMove.bot
+            )
+            _ <- records.update.one(
+              bid(id),
+              set(
+                s"moves.$ply" -> Json.stringify(
+                  Json.obj("move" -> uci, "timing" -> timing, "at" -> nowInstant.toString)
+                )
+              )
+            )
+          yield ()
     yield ()
 
   def failGame(id: GameId, reason: String): Funit =

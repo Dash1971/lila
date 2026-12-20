@@ -305,7 +305,8 @@ final class NoSweat(env: Env) extends LilaController(env):
           id,
           (json \ "ply").as[Int],
           (json \ "move").as[String],
-          (json \ "timing").asOpt[JsObject].getOrElse(Json.obj())
+          (json \ "timing").asOpt[JsObject].getOrElse(Json.obj()),
+          (json \ "resignFen").asOpt[String]
         )
         .map(_ => Ok(Json.obj("ok" -> true)))
 

@@ -181,3 +181,26 @@ class NoSweatAbandonTest extends munit.FunSuite:
       RoundAsyncActor.MaiaDrawReply(pov.playerId, g.ply.value, chess.format.Fen.write(g.chess).value, false)
     assert(reply.current(pov))
     assert(!reply.copy(accept = true).current(pov))
+
+  test("Maia resignation is bound to a live seat and exact current position after the opening"):
+    val line =
+      "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 10. d4 Nbd7"
+    for color <- List(Color.White, Color.Black) do
+      val g = game(moves = line + color.fold(" *", " 11. c4 *"), botColor = color)
+      val pov = g.pov(color)
+      val request =
+        RoundAsyncActor.MaiaResign(pov.playerId, g.ply.value, chess.format.Fen.write(g.chess).value)
+      assert(request.current(pov))
+      assert(!request.current(g.pov(!color)))
+      assert(!request.copy(playerId = g.pov(!color).playerId).current(g.pov(!color)))
+      assert(!request.copy(ply = 99).current(pov))
+      assert(!request.copy(fen = "old").current(pov))
+      val expired = g.copy(chess = g.chess.copy(clock = g.clock.map(_.giveTime(color, Centis(-360000)))))
+      assert(!request.current(expired.pov(color)))
+    val early = game(botColor = Color.White)
+    val opening = RoundAsyncActor.MaiaResign(
+      early.pov(Color.White).playerId,
+      early.ply.value,
+      chess.format.Fen.write(early.chess).value
+    )
+    assert(!opening.current(early.pov(Color.White)))

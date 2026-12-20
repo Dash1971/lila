@@ -198,6 +198,12 @@ final private class RoundAsyncActor(
       handle(playerId): pov =>
         pov.game.abortableByUser.so(finisher.abort(pov))
 
+    case request: MaiaResign =>
+      handle(request.playerId): pov =>
+        (request.current(pov) && !RoundGame.cannotLose(pov)).so(
+          finisher.other(pov.game, _.Resign, Some(!pov.color))
+        )
+
     case RoundBus.Resign(playerId) =>
       handle(playerId): pov =>
         pov.game.resignable.so(
@@ -465,6 +471,13 @@ final private class RoundAsyncActor(
   def roomId = gameId.into(RoomId)
 
 object RoundAsyncActor:
+
+  // Recheck at the point of decision, including a takeback and replay at the same ply.
+  case class MaiaResign(playerId: GamePlayerId, ply: Int, fen: String):
+    def current(pov: Pov): Boolean =
+      pov.playerId == playerId && pov.isMyTurn && pov.game.resignable &&
+        ply >= 20 && pov.game.ply.value == ply && !pov.game.outoftime(withGrace = false) &&
+        chess.format.Fen.write(pov.game.chess).value == fen
 
   case class MaiaDrawReply(playerId: GamePlayerId, ply: Int, fen: String, accept: Boolean):
     def current(pov: Pov): Boolean =
