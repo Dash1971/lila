@@ -11,7 +11,7 @@ const ground = await import('../src/ground');
 import type { ApiMove, RoundOpts } from '../src/interfaces';
 
 // Exercise the native controller and real Chessground, including every published FEN.
-function fixture(t: any, color: Color) {
+function fixture(t: any, color: Color, animationDuration = 0) {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   Object.assign(globalThis, {
     location: window.location,
@@ -41,7 +41,7 @@ function fixture(t: any, color: Color) {
         },
         player: { color, id: 'test', version: 0 },
         opponent: { color: color === 'white' ? 'black' : 'white' },
-        pref: { enablePremove: true, animationDuration: 0, submitMove: false, coords: 0 },
+        pref: { enablePremove: true, animationDuration, submitMove: false, coords: 0 },
         steps:
           color === 'white'
             ? [
@@ -54,7 +54,7 @@ function fixture(t: any, color: Color) {
     () => {},
   );
   ctrl.setTitle = () => {};
-  ctrl.chessground = Chessground(document.createElement('div'), ground.makeConfig(ctrl));
+  ctrl.setChessground(Chessground(document.createElement('div'), ground.makeConfig(ctrl)));
   const updates: string[] = [];
   for (const name of ['set', 'move', 'setPieces'] as const) {
     const original = ctrl.chessground[name].bind(ctrl.chessground) as (...args: any[]) => any;
@@ -64,7 +64,10 @@ function fixture(t: any, color: Color) {
       return result;
     };
   }
-  const queue = (orig: Key, dest: Key) => ctrl.makeCgHooks().onPremove(orig, dest, {});
+  const queue = (orig: Key, dest: Key) => {
+    ctrl.chessground.state.premovable.current = [orig, dest];
+    ctrl.makeCgHooks().onPremove(orig, dest, {});
+  };
   const reply = (ply: number, uci: string, fen: string, dests?: Record<string, string>) =>
     ctrl.apiMove({ ply, uci, fen, san: uci, dests } as ApiMove);
   t.after(() => {
@@ -193,4 +196,34 @@ test('the opponent clock update precedes the premove hard stop, preserving nativ
     clock: { white: 59, black: 59 },
   });
   assert.deepEqual(clocks, ['server clock', 'premove stop']);
+});
+
+for (const color of ['white', 'black'] as const)
+  for (const event of ['mouseup', 'touchend'])
+    test(`${color}: ${event} keeps a dragged stack in place before the deferred event`, t => {
+      const { ctrl, sends } = fixture(t, color, 250);
+      const { state } = ctrl.chessground;
+      const path: Key[] = color === 'white' ? ['g1', 'f3', 'g5'] : ['g8', 'f6', 'g4'];
+      for (const i of [0, 1]) {
+        const orig = path[i];
+        const dest = path[i + 1];
+        state.stats.dragged = true;
+        state.premovable.current = [orig, dest];
+        document.dispatchEvent(new window.Event(event));
+        assert.equal(state.pieces.has(orig), false);
+        assert.equal(state.pieces.get(dest)?.role, 'knight');
+        assert.equal(state.animation.current, undefined);
+        assert.equal(state.animation.enabled, true);
+        state.premovable.events.set!(orig, dest, {});
+        assert.equal(ctrl.premoveSequence.moves.length, i + 1);
+        assert.deepEqual(sends, []);
+      }
+    });
+
+test('click premoves keep the configured animation', t => {
+  const { ctrl, queue } = fixture(t, 'white', 250);
+  const { state } = ctrl.chessground;
+  state.stats.dragged = false;
+  queue('g1', 'f3');
+  assert.ok(state.animation.current?.plan.anims.has('f3'));
 });
