@@ -274,6 +274,11 @@ final private class RoundAsyncActor(
             )
           else finisher.other(game, _.Resign, Some(!game.player.color))
 
+    // A late "yes" must never become an unsolicited offer on the next position.
+    case reply: MaiaDrawReply =>
+      handle(reply.playerId): pov =>
+        reply.current(pov).so(drawer(pov, reply.accept))
+
     case RoundBus.Draw(playerId, draw) => handle(playerId)(drawer(_, draw))
 
     case DrawClaim(playerId) => handle(playerId)(drawer.claim)
@@ -460,6 +465,12 @@ final private class RoundAsyncActor(
   def roomId = gameId.into(RoomId)
 
 object RoundAsyncActor:
+
+  case class MaiaDrawReply(playerId: GamePlayerId, ply: Int, fen: String, accept: Boolean):
+    def current(pov: Pov): Boolean =
+      pov.playerId == playerId && pov.game.drawable && pov.opponent.isOfferingDraw &&
+        pov.game.ply.value == ply && !pov.game.outoftime(withGrace = false) &&
+        (!accept || !pov.isMyTurn) && chess.format.Fen.write(pov.game.chess).value == fen
 
   case class HasUserId(userId: UserId, promise: Promise[Boolean])
   case class SetGameInfo(game: Game, goneWeights: ByColor[Float])
