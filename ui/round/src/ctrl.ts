@@ -143,7 +143,16 @@ export default class RoundController implements MoveRootCtrl {
       return;
     this.chessground.state.premovable.current = undefined;
     this.premoveSequence.add(this.optimisticFen ?? this.stepAt(this.ply).fen, this.data.player.color, move);
-    this.projectPremoves();
+    // On a drag the piece has already travelled to its destination. Animating
+    // the projected FEN would rewind it to the origin and replay that journey.
+    const { animation, stats } = this.chessground.state;
+    const enabled = animation.enabled;
+    if (stats.dragged) animation.enabled = false;
+    try {
+      this.projectPremoves();
+    } finally {
+      animation.enabled = enabled;
+    }
     this.redraw();
   };
 
@@ -358,7 +367,9 @@ export default class RoundController implements MoveRootCtrl {
       this.startPromotion(orig, dest, meta);
       return;
     }
-    if (this.stackPromotion) return;
+    // A drop may already have consumed this deferred Chessground event.
+    const pending = this.chessground.state.premovable.current;
+    if (this.stackPromotion || pending?.[0] !== orig || pending[1] !== dest) return;
     this.chessground.state.premovable.current = undefined;
     this.stackPromotion = { orig, dest };
     const promoting = this.promotion.start(
@@ -1122,6 +1133,21 @@ export default class RoundController implements MoveRootCtrl {
       this.chessground.redrawAll();
     });
     if (!this.isPlaying()) return;
+    // Chessground finishes a drag on document, then defers the premove callback
+    // to a timer. Read its accepted drop before the browser can paint the origin.
+    const finishDrop = () => {
+      const { premovable, stats } = cg.state;
+      if (cg !== this.chessground || !stats.dragged || !premovable.current || !this.stackedPremoves()) return;
+      this.onPremove(premovable.current[0], premovable.current[1], { premove: true, ctrlKey: stats.ctrlKey });
+    };
+    document.addEventListener('mouseup', finishDrop);
+    document.addEventListener('touchend', finishDrop);
+    const unbind = cg.state.dom.unbind;
+    cg.state.dom.unbind = () => {
+      document.removeEventListener('mouseup', finishDrop);
+      document.removeEventListener('touchend', finishDrop);
+      unbind?.();
+    };
     if (this.data.pref.keyboardMove) {
       if (!this.keyboardMove) this.keyboardMove = makeKeyboardMove(this);
       this.keyboardMove.update(up);
