@@ -1066,8 +1066,10 @@
     <string name="muteMoveHistory">総手数</string>
     <string name="muteSignIn">ログイン</string>
     <string name="muteUserName">ユーザー名</string>
-    <string name="muteOn">on</string>
-    <string name="muteOff">off</string>
+    <string name="muteOn">オン</string>
+    <string name="muteOff">オフ</string>
+    <string name="muteTimingVeryFast">とても速い</string>
+    <string name="muteTimingVerySlow">とても遅い</string>
     <string name="muteFast">高速</string>
     <string name="muteBalanced">標準</string>
     <string name="muteThorough">詳細</string>

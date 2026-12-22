@@ -1109,8 +1109,10 @@ Déjalo vacío para empezar las partidas desde la posición inicial habitual.</s
     <string name="muteMoveHistory">Movimientos</string>
     <string name="muteSignIn">Iniciar sesión</string>
     <string name="muteUserName">Nombre de usuario</string>
-    <string name="muteOn">on</string>
-    <string name="muteOff">off</string>
+    <string name="muteOn">Activado</string>
+    <string name="muteOff">Desactivado</string>
+    <string name="muteTimingVeryFast">Muy rápido</string>
+    <string name="muteTimingVerySlow">Muy lento</string>
     <string name="muteFast">Rápido</string>
     <string name="muteBalanced">Equilibrado</string>
     <string name="muteThorough">Exhaustivo</string>

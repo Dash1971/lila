@@ -927,8 +927,10 @@
     <string name="muteMoveHistory">चालें चलायीं</string>
     <string name="muteSignIn">खाते में प्रवेश करें</string>
     <string name="muteUserName">आपका यूज़र नेम</string>
-    <string name="muteOn">on</string>
-    <string name="muteOff">off</string>
+    <string name="muteOn">चालू</string>
+    <string name="muteOff">बंद</string>
+    <string name="muteTimingVeryFast">बहुत तेज़</string>
+    <string name="muteTimingVerySlow">बहुत धीमा</string>
     <string name="muteFast">तेज़</string>
     <string name="muteBalanced">संतुलित</string>
     <string name="muteThorough">गहन</string>

@@ -1108,8 +1108,10 @@ Laissez vide pour commencer les parties à partir de la position initiale normal
     <string name="muteMoveHistory">Coups joués</string>
     <string name="muteSignIn">Connexion</string>
     <string name="muteUserName">Nom d\'utilisateur</string>
-    <string name="muteOn">on</string>
-    <string name="muteOff">off</string>
+    <string name="muteOn">Activé</string>
+    <string name="muteOff">Désactivé</string>
+    <string name="muteTimingVeryFast">Très rapide</string>
+    <string name="muteTimingVerySlow">Très lente</string>
     <string name="muteFast">Rapide</string>
     <string name="muteBalanced">Équilibrée</string>
     <string name="muteThorough">Approfondie</string>
