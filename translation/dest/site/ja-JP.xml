@@ -1319,6 +1319,8 @@
     <string name="muteBookHelp">定跡として知られている指し手です。</string>
     <string name="muteBookCount">次の定跡手（%1$s、%2$s）</string>
     <string name="muteTrainerTitle">オープニング練習</string>
+    <string name="muteTrainerEndgameTitle">エンドゲーム練習</string>
+    <string name="muteTrainerPracticeMaia">Maiaを相手に練習</string>
     <string name="muteTrainerIntro">名前で検索するか、白黒両方の手を指して候補を絞り込めます。</string>
     <string name="muteTrainerSaved">保存済み</string>
     <string name="muteTrainerAll">すべてのオープニング</string>

@@ -14,8 +14,8 @@ import {
 } from './drillSets';
 import type { OpeningBook } from './openingBook';
 
-export const tabs = ['Openings', 'Endgames', 'Custom', 'Presets', 'Queue'] as const;
-export type Tab = (typeof tabs)[number];
+export const tabs = ['Openings', 'Endgames', 'Custom'] as const;
+export type Tab = (typeof tabs)[number] | List;
 export const t = (key: string) =>
   (i18n.site as unknown as Record<string, string>)[
     'muteTrainer' + key.replace(/(^|_)([a-z])/g, (_, _prefix: string, letter: string) => letter.toUpperCase())

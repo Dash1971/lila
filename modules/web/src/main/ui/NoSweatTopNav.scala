@@ -12,9 +12,10 @@ final class NoSweatTopNav(helpers: Helpers):
   private def linkTitle(url: String, name: Frag)(using ctx: Context) =
     if ctx.blind then h3(name) else a(href := url)(name)
 
-  private def openingTrainer(using Context) =
-    a(href := s"${routes.Learn.index.url}?openings=1")(
-      lila.core.i18n.I18nKey.unchecked("muteTrainerTitle").txt()
+  private def trainers(url: String)(using Context) =
+    frag(
+      a(href := s"$url?openings=1")(lila.core.i18n.I18nKey.unchecked("muteTrainerTitle").txt()),
+      a(href := s"$url?endgames=1")(lila.core.i18n.I18nKey.unchecked("muteTrainerEndgameTitle").txt())
     )
 
   def apply(@scala.annotation.unused seesClassMenu: Boolean, hasDgt: Boolean, compact: Boolean = false)(using
@@ -41,7 +42,7 @@ final class NoSweatTopNav(helpers: Helpers):
           div(role := "group")(
             a(href := routes.Learn.index)(trans.site.chessBasics()),
             a(href := routes.Practice.index)(trans.site.practice()),
-            openingTrainer
+            trainers(routes.Learn.index.url)
           )
         ),
         st.section(
@@ -93,7 +94,7 @@ final class NoSweatTopNav(helpers: Helpers):
               frag(
                 a(href := langHref(routes.Learn.index))(trans.site.chessBasics()),
                 a(href := langHref(routes.Practice.index))(trans.site.practice()),
-                openingTrainer,
+                trainers(langHref(routes.Learn.index)),
                 a(href := langHref(routes.Coordinate.home))(trans.coordinates.coordinates())
               )
             ,

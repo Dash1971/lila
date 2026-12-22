@@ -15,6 +15,7 @@ import { icon, onInsert, initMiniBoardWith, getChessground } from 'lib/view';
 import type { BoardPrefs } from './drillBoard';
 import { t } from './drillLibrary';
 import { navigation, libraryView, rating, saveButtons } from './drillPicker';
+import { drillEntry } from './drillSets';
 import { epd, moveNumber, notation, OpeningBook, type Line } from './openingBook';
 import { Trainer } from './openingCtrl';
 import { controls, review } from './openingReviewView';
@@ -128,7 +129,8 @@ function row(c: Trainer, l: Line, family?: string) {
 function picker(c: Trainer) {
   const here = c.book.named.get(epd(c.current.fen))?.name;
   const lines = c.book.find(c.current.fen, c.query, c.order, c.savedOnly ? c.saved : undefined);
-  return h('section.ot-pick', [
+  return h(c.savedOnly ? 'section.ot-favorites' : 'section.ot-pick', [
+    c.savedOnly ? h('strong', siteText.openings + ' (' + c.saved.size + ')') : null,
     h('label.ot-search', [
       icon(licon.Search)(),
       h('input', {
@@ -315,23 +317,18 @@ function view(c: Trainer) {
   const pick = c.picking;
   const title =
     c.mode === 'pick'
-      ? c.library.tab
-      : c.source.kind === 'endgame'
-        ? 'Endgames'
-        : c.source.kind === 'custom'
-          ? 'Custom'
-          : 'Openings';
+      ? { Openings: 'Title', Endgames: 'EndgameTitle', Custom: 'Custom', Presets: 'Saved', Queue: 'Queue' }[
+          c.library.tab
+        ]
+      : { opening: 'Title', endgame: 'EndgameTitle', custom: 'Custom' }[c.source.kind];
+  const heading = t(c.review ? 'Review' : title);
   return h('main#opening-trainer', [
     h('div.ot-heading', [
-      h('h1', t(c.review ? 'Review' : title === 'Openings' ? 'Title' : title)),
-      pick
+      h('h1', heading),
+      c.mode === 'pick' && !c.savedOnly
         ? button(
-            c.savedOnly ? t('All') : '☆  ' + t('Saved') + '  ' + c.saved.size,
-            () => {
-              c.savedOnly = !c.savedOnly;
-              c.query = '';
-              c.jump(0);
-            },
+            '☆  ' + t('Saved') + '  ' + (c.saved.size + c.library.presets.length),
+            () => c.tab('Presets'),
             '.ot-saved',
           )
         : null,
@@ -340,7 +337,13 @@ function view(c: Trainer) {
     c.mode === 'pick' ? navigation(c) : null,
     h('div.ot-layout', [
       board(c),
-      c.mode === 'pick' ? (pick ? picker(c) : libraryView(c)) : c.mode === 'setup' ? settings(c) : session(c),
+      c.mode === 'pick'
+        ? pick
+          ? picker(c)
+          : libraryView(c, c.savedOnly ? picker(c) : undefined)
+        : c.mode === 'setup'
+          ? settings(c)
+          : session(c),
     ]),
   ]);
 }
@@ -375,7 +378,18 @@ export async function initModule(pref: BoardPrefs) {
         ?.scrollIntoView({ block: 'nearest' });
     last = c.mode;
   }
-  redraw();
+  // Keep analysis positions in the fragment, out of HTTP requests and server logs.
+  const entry = drillEntry(location);
+  if (entry.tab === 'Custom') {
+    c.library.tab = entry.tab;
+    c.library.text = entry.fen;
+    if (entry.fen.includes('/') && !/[\r\n]/.test(entry.fen)) c.custom();
+    else {
+      c.library.invalid = true;
+      redraw();
+    }
+  } else if (entry.tab === 'Endgames') c.tab(entry.tab);
+  else redraw();
   window.addEventListener('pagehide', e => {
     if (!e.persisted) c.stop();
   });

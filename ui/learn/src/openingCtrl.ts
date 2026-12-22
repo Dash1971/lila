@@ -24,7 +24,9 @@ export class Trainer {
   mode: 'pick' | 'setup' | 'drill' | 'target' | 'review' = 'pick';
   query = '';
   order = 'top';
-  savedOnly = false;
+  get savedOnly() {
+    return this.library.tab === 'Presets';
+  }
   limit = 16;
   private readonly favorites = storage.make('mute.openingTrainer.saved');
   saved = new Set((this.favorites.get() || '').split('\n').filter(Boolean));
@@ -116,6 +118,11 @@ export class Trainer {
     this.update();
   }
   tab(tab: Tab) {
+    if (tab === 'Queue' && !this.library.queue.length) tab = 'Openings';
+    if (this.savedOnly || tab === 'Presets') {
+      this.query = '';
+      this.limit = 16;
+    }
     if (this.picking) {
       this.searchSteps = this.steps;
       this.searchOrientation = this.orientation;
@@ -274,7 +281,7 @@ export class Trainer {
     );
 
     const lines = this.book.find(
-      this.searchSteps[this.searchSteps.length - 1].fen,
+      this.savedOnly ? initial.fen : this.searchSteps[this.searchSteps.length - 1].fen,
       this.query,
       this.order,
       this.savedOnly ? this.saved : undefined,

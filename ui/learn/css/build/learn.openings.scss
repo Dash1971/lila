@@ -3,7 +3,6 @@
 @import '../../../lib/css/layout/uniboard';
 @import '../../../lib/css/component/board-resize';
 @import '../../../lib/css/chess/promotion';
-
 @import '../../../lib/css/component/maia-lab';
 
 #opening-trainer {
@@ -11,8 +10,10 @@
   width: min(100%, 1200px, calc(132vh + 95px));
   margin: 1.3rem auto;
   min-width: 0;
+
   --ot-tint: color-mix(in srgb, #{$c-primary} 14%, #{$c-bg-box});
   --ot-field: color-mix(in srgb, #{$c-bg-box} 48%, #{$c-bg-page});
+
   button,
   input,
   select {
@@ -23,12 +24,14 @@
     border: 0;
     padding: 0;
   }
+
   button,
   select,
   input[type='range'],
   .ot-replay {
     cursor: pointer;
   }
+
   button:hover,
   button:focus-visible,
   .ot-back,
@@ -37,35 +40,43 @@
   .ot-empty button {
     color: $c-primary;
   }
+
   button:focus-visible,
   select:focus-visible {
     outline: 2px solid $c-primary;
     outline-offset: -2px;
   }
+
   button {
     text-align: center;
   }
+
   button:disabled {
     cursor: default;
   }
+
   p {
     color: $c-font-dim;
     margin: 0;
     line-height: 1.55;
   }
+
   h1,
   h2 {
     margin: 0;
     overflow-wrap: anywhere;
   }
+
   h1 {
     font-size: clamp(1.9rem, 3vw, 2.65rem);
   }
+
   h2 {
     font-size: 1.85rem;
     line-height: 1.25;
     margin-bottom: 0.5rem;
   }
+
   .ot-heading {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -73,20 +84,24 @@
     align-items: center;
     margin-bottom: 1.4rem;
   }
+
   .ot-heading p {
     grid-column: 1/-1;
   }
+
   .ot-saved {
     border: 1px solid $c-border;
     padding: 0.65rem 1rem;
     border-radius: 7px;
     color: $c-primary;
   }
+
   .ot-layout {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.7rem;
   }
+
   .ot-left,
   .ot-pick,
   .ot-setup {
@@ -96,16 +111,19 @@
     box-shadow: 0 2px 4px #0002;
     min-width: 0;
   }
+
   .main-board {
     aspect-ratio: 1;
     position: relative;
     width: 100%;
     overflow: hidden;
   }
+
   .main-board .cg-wrap {
     width: 100%;
     height: 100%;
   }
+
   .ot-foot,
   .ot-row,
   .ot-line,
@@ -121,11 +139,13 @@
     align-items: center;
     gap: 0.65rem;
   }
+
   .ot-foot {
     padding: 0 1rem;
     height: 4.4rem;
     gap: 0.25rem;
   }
+
   .ot-moves {
     flex: 1;
     min-width: 0;
@@ -135,15 +155,18 @@
     gap: 0.1rem;
     color: $c-font-dim;
   }
+
   .ot-moves button {
     padding: 0.25rem 0.35rem;
     color: $c-font;
   }
+
   .ot-moves button.active {
     background: var(--ot-tint);
     color: $c-primary;
     border-radius: 4px;
   }
+
   .ot-star,
   .ot-icon {
     flex: none;
@@ -151,9 +174,11 @@
     height: 2.6rem;
     color: $c-font-dim;
   }
+
   .ot-star.active {
     color: $c-brag;
   }
+
   .ot-pick,
   .ot-setup {
     display: flex;
@@ -161,6 +186,7 @@
     height: 0;
     min-height: 100%;
   }
+
   .ot-search {
     background: var(--ot-field);
     border: 1px solid $c-border;
@@ -170,9 +196,11 @@
     gap: 0.9rem;
     color: $c-font-dim;
   }
+
   .ot-search:focus-within {
     border-color: $c-primary;
   }
+
   .ot-search input {
     height: 3.2rem;
     width: 100%;
@@ -181,41 +209,49 @@
     font-size: 16px;
     color: $c-font;
   }
+
   .ot-stats {
     flex-wrap: wrap;
     padding: 0.95rem 1.3rem;
     color: $c-font-dim;
     font-size: 0.95rem;
   }
+
   .ot-stats > span {
     margin-inline-end: auto;
     max-width: 100%;
     overflow-wrap: anywhere;
   }
+
   .ot-stats select {
     width: auto;
     max-width: 100%;
     field-sizing: content;
     padding: 0.26rem;
   }
+
   .ot-stats option {
     background: $c-bg-box;
   }
+
   .ot-results {
     flex: 1;
     overflow: auto;
     scrollbar-width: thin;
     border-top: 1px solid $c-border;
   }
+
   .ot-row {
     min-height: 20%;
     border-bottom: 1px solid $c-border;
     padding: 0 1rem 0 1.3rem;
     gap: 0.4rem;
   }
+
   .ot-row:hover {
     background: var(--ot-tint);
   }
+
   .ot-line {
     text-align: start;
     min-width: 0;
@@ -223,6 +259,7 @@
     padding: 0.9rem 0;
     gap: 1.1rem;
   }
+
   .ot-mini {
     flex: none;
     width: clamp(44px, 5vw, 68px);
@@ -233,14 +270,17 @@
     overflow: hidden;
     border-radius: 4px;
   }
+
   .ot-details {
     min-width: 0;
     flex: 1;
     overflow-wrap: anywhere;
   }
+
   .ot-details strong {
     font-size: 1.13rem;
   }
+
   .ot-details small {
     font-size: 0.8rem;
     margin-inline-start: 0.5rem;
@@ -250,6 +290,7 @@
     border-radius: 4px;
     white-space: nowrap;
   }
+
   .ot-details > span {
     display: block;
     white-space: nowrap;
@@ -259,31 +300,38 @@
     color: $c-font-dim;
     font-size: 0.94rem;
   }
+
   .ot-setup {
     padding: 1.5rem 1.8rem;
     gap: 1.35rem;
     overflow: auto;
   }
+
   .ot-setup > * {
     flex-shrink: 0;
   }
+
   .ot-tag,
   .ot-scale,
   .ot-progress,
   .ot-field strong {
     justify-content: space-between;
   }
+
   .ot-field {
     display: grid;
     gap: 0.6rem;
   }
+
   .ot-field:first-of-type {
     border-top: 1px solid $c-border;
     padding-top: 1.2rem;
   }
+
   .ot-field strong span {
     color: $c-primary;
   }
+
   .ot-group {
     display: flex;
     border: 1px solid $c-border;
@@ -291,26 +339,32 @@
     background: var(--ot-field);
     overflow: hidden;
   }
+
   .ot-group button {
     flex: 1;
     padding: 0.78rem 0.25rem;
   }
+
   .ot-group button + button {
     border-inline-start: 1px solid $c-border;
   }
+
   .ot-group button[aria-pressed='true'] {
     background: var(--ot-tint);
     color: $c-primary;
     font-weight: bold;
   }
+
   .ot-tag,
   .ot-scale {
     font-size: 0.95rem;
     color: $c-font-dim;
   }
+
   .ot-back {
     align-self: flex-start;
   }
+
   .ot-primary {
     margin-top: auto;
     min-height: 3.3rem;
@@ -320,35 +374,43 @@
     border-radius: 7px;
     padding: 0.55rem;
   }
+
   .ot-primary:hover,
   .ot-primary:focus-visible {
     color: var(--mutechess-on-action, #{$c-over});
     filter: brightness(1.08);
   }
+
   .ot-progress {
     border-radius: 7px;
     background: var(--ot-tint);
     padding: 1rem;
   }
+
   #promotion-choice {
     top: 0;
   }
+
   @media (min-width: 781px) {
     .ot-layout {
       grid-template-columns: minmax(0, min(var(---col2-uniboard-width), 61%)) minmax(0, 1fr);
     }
   }
+
   input {
     accent-color: $c-primary;
   }
+
   input[type='range'] {
     width: 100%;
     margin: 0;
   }
+
   input[type='checkbox'] {
     height: 1.2rem;
     width: 1.2rem;
   }
+
   .ot-more,
   .ot-empty {
     display: block;
@@ -356,72 +418,91 @@
     padding: 1rem;
     text-align: center;
   }
+
   @media (max-width: 1000px) {
     .ot-layout {
       gap: 1rem;
     }
+
     .ot-setup {
       padding: 1rem;
       gap: 1rem;
     }
+
     .ot-row {
       padding: 0 0.5rem 0 0.8rem;
       gap: 0;
     }
+
     .ot-line {
       gap: 0.7rem;
     }
+
     .ot-search {
       margin: 0.85rem 0.85rem 0;
     }
+
     .ot-stats {
       padding: 0.65rem 0.85rem;
       font-size: 0.88rem;
     }
+
     .ot-details strong {
       font-size: 1rem;
     }
   }
+
   @media (max-width: 780px) {
     width: min(96%, 530px);
     margin-top: 0.5rem;
+
     .ot-heading {
       margin-bottom: 0.8rem;
       gap: 0.35rem 0.5rem;
     }
+
     .ot-heading p,
     .ot-saved {
       font-size: 0.9rem;
     }
+
     .ot-saved {
       padding: 0.45rem 0.55rem;
       max-width: 34vw;
     }
+
     .ot-layout {
       grid-template-columns: minmax(0, 1fr);
     }
+
     .ot-pick,
     .ot-setup {
       height: auto;
       min-height: 0;
     }
+
     .ot-foot {
       height: 3.5rem;
       padding: 0 0.5rem;
     }
+
     .ot-results {
       flex: auto;
       overflow: visible;
     }
+
     .ot-row {
       min-height: 0;
     }
+
     .ot-mini {
       width: 50px;
     }
+
     .ot-icon {
       width: 1.8rem;
     }
+
     .ot-search input {
       height: 2.8rem;
     }
@@ -432,6 +513,7 @@
   .ot-moves {
     position: relative;
   }
+
   .ot-controls,
   .ot-actions,
   .ot-choice,
@@ -443,88 +525,109 @@
     justify-content: space-between;
     gap: 0.65rem;
   }
+
   .ot-controls {
     gap: 0.15rem;
+
     button {
       min-width: 2rem;
       min-height: 2.5rem;
     }
+
     .ot-prev,
     .ot-next {
       font-size: 1.65rem;
     }
+
     button:disabled {
       opacity: 0.35;
     }
   }
+
   .ot-review {
     padding: 1.2rem 1.4rem;
     gap: 1rem;
     font-size: 0.95rem;
+
     .ot-actions,
     .ot-tag,
     .ot-summary,
     .ot-choice {
       flex-wrap: wrap;
     }
+
     .ot-actions .ot-primary {
       min-height: 2.7rem;
       padding: 0.5rem 1.4rem;
     }
+
     .ot-tag span,
     .ot-summary,
     .ot-scale {
       color: $c-font-dim;
     }
+
     .ot-summary strong {
       color: $c-font;
     }
+
     .ot-scale,
     p {
       font-size: 0.9em;
     }
+
     .ot-lab,
     .ot-rating {
       color: $c-primary;
     }
+
     .ot-rating {
       font-size: 1.35em;
     }
+
     .ot-lab:hover {
       text-decoration: underline;
     }
+
     .ot-choice {
       background: var(--ot-tint);
       padding: 0.65rem 0.85rem;
       border-radius: 6px;
     }
+
     .ot-style,
     .ot-critical {
       border-top: 1px solid $c-border;
       padding-top: 0.75rem;
     }
+
     .ot-critical > strong {
       display: block;
       margin-bottom: 0.35rem;
     }
+
     .ot-decision {
       padding: 0.15rem 0.45rem;
       border-radius: 4px;
     }
+
     .ot-decision.active {
       background: var(--ot-field);
     }
+
     .ot-decision button:first-child {
       flex: 1;
       text-align: start;
       padding: 0.4rem 0;
       flex-wrap: wrap;
     }
+
     .ot-decision button span:last-child {
       color: $c-font-dim;
       font-size: 0.9em;
     }
   }
+
   .ot-chart svg {
     width: 100%;
     display: block;
@@ -532,67 +635,82 @@
     border-radius: 5px;
     margin: 0.45rem 0 0.2rem;
     color: $c-primary;
+
     g {
       cursor: pointer;
     }
+
     g:hover circle,
     g:focus circle {
       stroke: $c-font;
       stroke-width: 2;
     }
   }
+
   .ot-bars {
     display: flex;
     gap: 3px;
     height: 3.5rem;
     margin-top: 0.3rem;
+
     span {
       flex: 1;
       min-width: 0;
       color: $c-primary;
       opacity: 0.48;
     }
+
     svg {
       width: 100%;
       height: 100%;
     }
+
     .peak,
     span:hover,
     span:focus {
       opacity: 1;
     }
   }
+
   .ot-scale {
     margin: 0.2rem 0 0.35rem;
   }
+
   .ot-moves .excellent,
   .excellent {
     color: $c-good;
   }
+
   .ot-moves .good,
   .good {
     color: $c-primary;
   }
+
   .ot-moves .inaccuracy,
   .inaccuracy {
     color: $c-warn;
   }
+
   .ot-moves .blunder,
   .blunder {
     color: $c-bad;
   }
+
   @media (max-width: 780px) {
     .ot-review {
       padding: 1rem;
     }
+
     .ot-review .ot-decision button:first-child {
       gap: 0.4rem;
     }
+
     .ot-review .ot-decision button span:last-child {
       display: none;
     }
   }
 }
+
 #opening-trainer {
   .ot-tabs,
   .ot-target,
@@ -602,34 +720,59 @@
     flex-wrap: wrap;
     align-items: center;
   }
+
   .ot-tabs {
     border-bottom: 1px solid $c-border;
     margin-bottom: 1.15rem;
     color: $c-font-dim;
+
     button {
       padding: 0.5rem 0.1rem;
       border-bottom: 2px solid transparent;
     }
+
     button[aria-pressed='true'] {
       color: $c-primary;
-      border-color: currentColor;
+      border-color: currentcolor;
     }
   }
+
+  .ot-queue {
+    margin-inline-start: auto;
+  }
+
+  .ot-favorites {
+    min-width: 0;
+
+    .ot-search {
+      margin-inline: 0;
+    }
+
+    .ot-row,
+    .ot-stats {
+      padding-inline: 0;
+    }
+  }
+
   .ot-target {
     margin-top: auto;
   }
+
   .ot-target button {
     flex: 1;
     align-self: center;
     margin: 0;
   }
+
   .ot-actions {
     flex-wrap: wrap;
   }
+
   .ot-save {
     border-top: 1px solid $c-border;
     padding-top: 1rem;
   }
+
   .ot-input {
     width: 100%;
     min-width: 0;
@@ -640,39 +783,49 @@
     border: 1px solid $c-border;
     border-radius: 6px;
   }
+
   .ot-field {
     min-width: 0;
     grid-template-columns: minmax(0, 1fr);
   }
+
   .ot-field option {
     background: $c-bg-box;
   }
+
   textarea.ot-input {
     resize: vertical;
     line-height: 1.5;
   }
+
   .ot-entry {
     border-top: 1px solid $c-border;
     padding-top: 1rem;
     overflow-wrap: anywhere;
   }
+
   .ot-entry p {
     margin: 0.4rem 0;
   }
+
   .ot-history,
   .ot-line-text {
     max-height: 6.3em;
     overflow: auto;
   }
+
   .ot-run {
     margin-top: 0;
   }
+
   .ot-invalid {
     color: $c-bad;
   }
+
   .ot-end {
     color: $c-primary;
   }
+
   .ot-actions button:disabled {
     color: $c-font-dim;
   }

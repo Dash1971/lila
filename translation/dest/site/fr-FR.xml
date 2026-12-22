@@ -1361,6 +1361,8 @@ Laissez vide pour commencer les parties à partir de la position initiale normal
     <string name="muteBookHelp">Un coup connu de la théorie des ouvertures.</string>
     <string name="muteBookCount">Coup théorique suivant (%1$s, %2$s)</string>
     <string name="muteTrainerTitle">Entraînement aux ouvertures</string>
+    <string name="muteTrainerEndgameTitle">Entraînement aux finales</string>
+    <string name="muteTrainerPracticeMaia">S’entraîner contre Maia</string>
     <string name="muteTrainerIntro">Recherchez par nom ou jouez les deux camps pour filtrer la liste.</string>
     <string name="muteTrainerSaved">Enregistrées</string>
     <string name="muteTrainerAll">Toutes les ouvertures</string>

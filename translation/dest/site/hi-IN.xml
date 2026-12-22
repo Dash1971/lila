@@ -1182,6 +1182,8 @@
     <string name="muteBookCount">अगली ओपनिंग सिद्धांत की चाल (%1$s, %2$s)</string>
   <string name="newSimul">नई एकसमयी प्रदर्शनी</string>
     <string name="muteTrainerTitle">ओपनिंग अभ्यास</string>
+    <string name="muteTrainerEndgameTitle">अंतिम खेल का अभ्यास</string>
+    <string name="muteTrainerPracticeMaia">Maia के विरुद्ध अभ्यास करें</string>
     <string name="muteTrainerIntro">नाम से खोजें या सूची छोटी करने के लिए दोनों तरफ़ से चालें चलें।</string>
     <string name="muteTrainerSaved">सहेजी गईं</string>
     <string name="muteTrainerAll">सभी ओपनिंग</string>

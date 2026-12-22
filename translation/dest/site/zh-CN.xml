@@ -1320,6 +1320,8 @@
     <string name="muteBookHelp">已知的开局理论着法。</string>
     <string name="muteBookCount">下一个定式着法（%1$s，%2$s）</string>
     <string name="muteTrainerTitle">开局训练</string>
+    <string name="muteTrainerEndgameTitle">残局训练</string>
+    <string name="muteTrainerPracticeMaia">与 Maia 对练</string>
     <string name="muteTrainerIntro">按名称搜索，或在棋盘上为双方走棋以缩小范围。</string>
     <string name="muteTrainerSaved">已收藏</string>
     <string name="muteTrainerAll">全部开局</string>

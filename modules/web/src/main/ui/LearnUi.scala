@@ -10,8 +10,9 @@ final class LearnUi(helpers: Helpers):
   import helpers.{ *, given }
   import trans.learn as trl
 
-  def openings(board: play.api.libs.json.JsObject)(using Context) =
-    Page(lila.core.i18n.I18nKey.unchecked("muteTrainerTitle").txt())
+  def trainer(board: play.api.libs.json.JsObject, endgames: Boolean)(using Context) =
+    val title = if endgames then "muteTrainerEndgameTitle" else "muteTrainerTitle"
+    Page(lila.core.i18n.I18nKey.unchecked(title).txt())
       .js(PageModule("learn.openings", board))
       .flag(_.zoom)
       .css("learn.openings")

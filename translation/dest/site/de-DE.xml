@@ -1362,6 +1362,8 @@ Leer lassen, um Partien von der normalen Ausgangsstellung aus zu starten.</strin
     <string name="muteBookHelp">Ein bekannter Zug aus der Eröffnungstheorie.</string>
     <string name="muteBookCount">Nächster Theoriezug (%1$s, %2$s)</string>
     <string name="muteTrainerTitle">Eröffnungstrainer</string>
+    <string name="muteTrainerEndgameTitle">Endspieltrainer</string>
+    <string name="muteTrainerPracticeMaia">Gegen Maia trainieren</string>
     <string name="muteTrainerIntro">Suche nach Namen oder spiele beide Seiten, um die Liste einzugrenzen.</string>
     <string name="muteTrainerSaved">Gespeichert</string>
     <string name="muteTrainerAll">Alle Eröffnungen</string>

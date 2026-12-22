@@ -28,6 +28,15 @@ export interface Round {
   fen?: string;
 }
 
+// An analysis link carries just the selected position, never a PGN or game identifier.
+export function drillEntry({ search, hash }: Pick<Location, 'search' | 'hash'>) {
+  const fen = new URLSearchParams(hash.slice(1)).get('fen');
+  if (fen !== null) return { tab: 'Custom', fen } as const;
+  return new URLSearchParams(search).get('endgames') === '1'
+    ? ({ tab: 'Endgames' } as const)
+    : ({ tab: 'Openings' } as const);
+}
+
 export function lineFromText(name: string, input: string): Line {
   const raw = input.trim();
   if (!raw || raw.length > 32000) throw new Error('Invalid input');

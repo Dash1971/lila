@@ -1320,6 +1320,8 @@ FEN 포지션을 생성하기 위해 %s를 사용할 수 있습니다.
     <string name="muteBookHelp">알려진 오프닝 이론의 수입니다.</string>
     <string name="muteBookCount">다음 정석 수 (%1$s, %2$s)</string>
     <string name="muteTrainerTitle">오프닝 훈련</string>
+    <string name="muteTrainerEndgameTitle">엔드게임 훈련</string>
+    <string name="muteTrainerPracticeMaia">Maia와 연습하기</string>
     <string name="muteTrainerIntro">이름으로 검색하거나 양쪽의 수를 두어 목록을 좁혀 보세요.</string>
     <string name="muteTrainerSaved">저장됨</string>
     <string name="muteTrainerAll">모든 오프닝</string>

@@ -1,4 +1,4 @@
-import { h } from 'snabbdom';
+import { h, type VNode } from 'snabbdom';
 
 import { categoryName, motifName, t, tabs } from './drillLibrary';
 import { buckets, same, type Preset } from './drillSets';
@@ -8,17 +8,26 @@ const action = (text: string, click: () => void, cls = '', disabled = false) =>
   h('button' + cls, { on: { click }, attrs: { disabled } }, text);
 
 export function navigation(c: Trainer) {
-  return h(
-    'div.ot-tabs',
-    tabs.map(tab =>
+  const lib = c.library;
+  return h('div.ot-tabs', [
+    ...tabs.map(tab =>
       h(
         'button',
-        { attrs: { 'aria-pressed': String(c.library.tab === tab) }, on: { click: () => c.tab(tab) } },
-        (tab === 'Openings' ? i18n.site.openings : t(tab)) +
-          (tab === 'Queue' && c.library.queue.length ? ' (' + c.library.queue.length + ')' : ''),
+        { attrs: { 'aria-pressed': String(lib.tab === tab) }, on: { click: () => c.tab(tab) } },
+        tab === 'Openings' ? i18n.site.openings : t(tab),
       ),
     ),
-  );
+    lib.queue.length
+      ? h(
+          'button.ot-queue',
+          {
+            attrs: { 'aria-pressed': String(lib.tab === 'Queue') },
+            on: { click: () => c.tab('Queue') },
+          },
+          t('Queue') + ' (' + lib.queue.length + ')',
+        )
+      : null,
+  ]);
 }
 
 export function rating(c: Trainer) {
@@ -187,7 +196,7 @@ function endgames(c: Trainer) {
   ];
 }
 
-export function libraryView(c: Trainer) {
+export function libraryView(c: Trainer, openings?: VNode) {
   const lib = c.library;
   const tab = lib.tab;
   if (tab === 'Custom') return h('section.ot-setup.ot-custom', custom(c));
@@ -197,6 +206,7 @@ export function libraryView(c: Trainer) {
   if (tab === 'Openings') return null;
   const rows = lib.list(tab);
   return h('section.ot-setup.ot-library', [
+    tab === 'Presets' ? h('strong', t('Presets') + ' (' + rows.length + ')') : null,
     h('p', t(tab === 'Queue' ? 'QueueHelp' : 'PresetHelp')),
     tab === 'Queue' && rows.length
       ? action(t('RunQueue'), () => c.begin(rows.slice()), '.ot-primary.ot-run')
@@ -234,10 +244,12 @@ export function libraryView(c: Trainer) {
             : null,
           action(i18n.site.delete, () => {
             lib.toggle(tab, p);
-            c.redraw();
+            if (tab === 'Queue' && !lib.queue.length) c.tab('Openings');
+            else c.redraw();
           }),
         ]),
       ]);
     }),
+    openings ?? null,
   ]);
 }

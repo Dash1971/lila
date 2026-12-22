@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { buckets, cycle, lineFromText, pool, type Endgames, type Preset } from '../src/drillSets';
+import { buckets, cycle, drillEntry, lineFromText, pool, type Endgames, type Preset } from '../src/drillSets';
 import { advance, drillOutcome, initial, played } from '../src/openingBook';
 
 const data: Endgames = JSON.parse(
@@ -18,6 +18,15 @@ const preset: Preset = {
   length: null,
   replay: false,
 };
+
+test('Learn opens the requested trainer and analysis preserves the selected position', () => {
+  assert.equal(drillEntry({ search: '?openings=1', hash: '' }).tab, 'Openings');
+  assert.equal(drillEntry({ search: '?endgames=1', hash: '' }).tab, 'Endgames');
+  const fen = 'r3k2r/ppp2ppp/8/8/3Pp3/8/PPP2PPP/R3K2R b KQkq d3 0 23';
+  const entry = drillEntry({ search: '?openings=1', hash: '#fen=' + encodeURIComponent(fen) });
+  assert.equal(entry.tab, 'Custom');
+  assert.equal(lineFromText('', entry.fen).steps[0].fen, fen);
+});
 
 test('every endgame is legal and playable, and all motifs can be selected', () => {
   const all = new Set<string>();

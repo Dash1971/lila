@@ -1356,6 +1356,8 @@ Deixe em branco para começar as partidas na posição inicial padrão.</string>
     <string name="muteBookHelp">Um lance conhecido da teoria de aberturas.</string>
     <string name="muteBookCount">Próximo lance teórico (%1$s, %2$s)</string>
     <string name="muteTrainerTitle">Treinador de aberturas</string>
+    <string name="muteTrainerEndgameTitle">Treinador de finais</string>
+    <string name="muteTrainerPracticeMaia">Praticar contra a Maia</string>
     <string name="muteTrainerIntro">Pesquise por nome ou jogue com as duas cores para filtrar a lista.</string>
     <string name="muteTrainerSaved">Salvas</string>
     <string name="muteTrainerAll">Todas as aberturas</string>

@@ -1444,6 +1444,8 @@
     <string name="muteBookHelp">Известный ход из теории дебютов.</string>
     <string name="muteBookCount">Следующий теоретический ход (%1$s, %2$s)</string>
     <string name="muteTrainerTitle">Тренажёр дебютов</string>
+    <string name="muteTrainerEndgameTitle">Тренажёр эндшпилей</string>
+    <string name="muteTrainerPracticeMaia">Тренироваться против Maia</string>
     <string name="muteTrainerIntro">Ищите по названию или делайте ходы за обе стороны, чтобы сузить список.</string>
     <string name="muteTrainerSaved">Сохранённые</string>
     <string name="muteTrainerAll">Все дебюты</string>
