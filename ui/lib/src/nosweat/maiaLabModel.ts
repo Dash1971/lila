@@ -19,6 +19,7 @@ export interface MaiaLabSnapshot {
   history: boolean;
   rating: number;
   puzzleSolution?: Uci;
+  drillMove?: Uci;
   byRating: Map<number, Candidate[]>;
   scores: Map<string, LabScore>;
   busy: boolean;
@@ -72,13 +73,18 @@ export function labMoves(data: MaiaLabSnapshot, count: LabMoveCount = 'auto'): s
     [...data.byRating].map(([rating, moves]) => [rating, moves.filter(m => legal.has(m.uci))]),
   );
   const isBlunder = (uci: string) => qualities.get(uci)?.quality === 'blunder';
-  if (count === 'auto') return chartMoves(policy, [], best, isBlunder);
+  const played = data.drillMove && legal.has(data.drillMove) ? data.drillMove : undefined;
+  if (count === 'auto') {
+    const moves = chartMoves(policy, [], best, isBlunder);
+    return played && !moves.includes(played) ? [...moves.slice(0, 5), played] : moves;
+  }
   const peak = new Map<string, number>();
   for (const rating of ratingSamples)
     for (const { uci, probability: p } of policy.get(rating) ?? [])
       if (Number.isFinite(p) && p >= 0 && p <= 1) peak.set(uci, Math.max(peak.get(uci) ?? 0, p));
   const ranked = [...peak.keys()].sort((a, b) => peak.get(b)! - peak.get(a)! || a.localeCompare(b));
   const moves = new Set(best.slice(0, 3));
+  if (played) moves.add(played);
   const parsed = data.puzzleSolution && parseUci(data.puzzleSolution);
   const solution = parsed && standardUci(position(data.fen), parsed);
   if (solution && legal.has(solution)) moves.add(solution);
