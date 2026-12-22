@@ -832,9 +832,11 @@ final class NoSweatService(env: Env, ws: StandaloneWSClient)(using ec: Executor)
       _ =
         for (color, bot) <- List("white" -> white, "black" -> black) do
           val policy = frozen \ color
+          val noWait = (policy \ "production" \ "timingVersion").asOpt[String].contains("tempo-v1-no-wait")
           requireThat(
             (policy \ "version").asOpt[String].contains("public-bot-human-timing-v1") &&
-              (policy \ "addedHumanWait").asOpt[Boolean].contains(true) &&
+              (policy \ "addedHumanWait").asOpt[Boolean].contains(!noWait) &&
+              (!noWait || (botsById(bot.user.id) \ "tempoHumanTiming").asOpt[Boolean].contains(false)) &&
               (policy \ "rated").asOpt[Boolean].contains(true) &&
               (policy \ "production" \ "bot")
                 .asOpt[String]
