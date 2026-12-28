@@ -2,7 +2,7 @@ package controllers
 
 import play.api.mvc.*
 
-import lila.app.*
+import lila.app.{ *, given }
 import lila.cms.CmsPage
 import lila.core.id.{ CmsPageId, CmsPageKey }
 
@@ -76,7 +76,6 @@ final class Cms(env: Env) extends LilaController(env):
       res <- found match
         case Some(page) => f(page)
         case None =>
-          import lila.ui.Context.ctxMe // no idea why this is needed here
           if isGrantedOpt(_.Pages)
           then Ok.async(views.cms.create(env.cms.form.create, key.some))
           else notFound

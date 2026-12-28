@@ -89,21 +89,13 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
 
   private def friendBox(using Translate) =
     val titleTxt = trans.site.friends.txt()
-    div(id := "friend_box")(
+    div(id := "friend_box"):
       button(
         tpe := "button",
         cls := "friend_box_button toggle link",
         title := titleTxt,
-        aria.label := titleTxt,
-        dataIcon := Icon.Friends
-      ),
-      div(cls := "content_wrap dropdown")(
-        div(cls := "friend_box_count")(
-          trans.site.nbFriendsOnline.plural(0, "")
-        ),
-        div(cls := "content list")
-      )
-    )
+        aria.label := titleTxt
+      )(icons.friends.svg)
 
   def clinput(using ctx: Context) =
     val label = trans.search.search.txt()
@@ -378,7 +370,7 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
           (!isAppealUser).option(
             frag(
               topnav,
-              (ctx.kid.no && (isMuteChess || !ctx.me.exists(_.isPatron)) && (isMuteChess || !zenable)).option(
+              (ctx.kid.no && (isMuteChess || !ctx.userIs(_.isPatron)) && (isMuteChess || !zenable)).option(
                 a(cls := "site-title-nav__donate")(href := routes.Plan.index())(trans.patron.donate())
               )
             )

@@ -62,7 +62,7 @@ final class NoSweatTopNav(helpers: Helpers):
             Option.when(ctx.noBot):
               frag(
                 hasDgt.option(a(href := routes.DgtCtrl.index)(trans.dgt.dgtBoard())),
-                (ctx.kid.no && !ctx.me.exists(_.isPatron)).option:
+                (ctx.kid.no && !ctx.userIs(_.isPatron)).option:
                   a(cls := "community-patron mobile-only", href := routes.Plan.index())(trans.patron.donate())
               )
           )
@@ -103,7 +103,7 @@ final class NoSweatTopNav(helpers: Helpers):
           linkTitle(routes.ForumCateg.index.url, trans.site.community()),
           div(role := "group")(
             ctx.kid.no.option(a(href := routes.ForumCateg.index)(trans.site.forum())),
-            (ctx.kid.no && ctx.me.exists(_.isPatron))
+            (ctx.kid.no && ctx.userIs(_.isPatron))
               .option(a(cls := "community-patron", href := routes.Plan.index())(trans.patron.donate()))
           )
         ),

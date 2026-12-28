@@ -63,7 +63,7 @@
   <string name="requestAComputerAnalysis">Проаналізовати компюторови</string>
   <string name="computerAnalysis">Компюторный аналіз</string>
   <string name="computerAnalysisAvailable">Компюторный аналіз приступный</string>
-  <string name="computerAnalysisDisabled">Компюторный аналіз выключеный</string>
+  <string name="computerAnalysisDisabled">Компюторный аналіз вуключеный</string>
   <string name="analysis">Дощка аналіза</string>
   <string name="depthX">Глубина %s</string>
   <string name="usingServerAnalysis">Хоснувучи серверный аналіз</string>
@@ -87,7 +87,7 @@
   <string name="variantLoss">Прыйгравучый ход</string>
   <string name="variantWin">Побідоносный ход</string>
   <string name="insufficientMaterial">Не вустане матеріала на мат</string>
-  <string name="pawnMove">Худ пішака</string>
+  <string name="pawnMove">Ход пішака</string>
   <string name="capture">Битя</string>
   <string name="close">Закрыти</string>
   <string name="winning">Вугравут</string>
@@ -144,7 +144,7 @@
   <string name="threadsDescriptionMobile">Булше потокув будут май їсти батерку про ліпшый аналіз</string>
   <string name="cpus">Ядер</string>
   <string name="memory">Памнять</string>
-  <string name="memoryDescription">Май вусокі значіня годні выліпшити продуктивность</string>
+  <string name="memoryDescription">Май вусокі значіня годні вуліпшити продуктивность</string>
   <string name="infiniteAnalysis">Бесконечный аналіз</string>
   <string name="removesTheDepthLimit">Знимат ограниченя на глубину аналізу, ваш компютор зачне гучати май</string>
   <string name="blunder">Хыба</string>
@@ -229,20 +229,25 @@
   <string name="correspondence">По писаню</string>
   <string name="daysPerTurn">Дню на ход</string>
   <string name="oneDay">Єден динь</string>
-  <plurals name="nbDays">
-    <item quantity="one">%s динь</item>
-    <item quantity="few">%s дны</item>
-    <item quantity="other">%s дню</item>
+  <plurals name="nbSeconds">
+    <item quantity="one">%s секунда</item>
+    <item quantity="few">%s секунды</item>
+    <item quantity="other">%s секунд</item>
+  </plurals>
+  <plurals name="nbMinutes">
+    <item quantity="one">%s минута</item>
+    <item quantity="few">%s минуты</item>
+    <item quantity="other">%s минут</item>
   </plurals>
   <plurals name="nbHours">
     <item quantity="one">%s година</item>
     <item quantity="few">%s годины</item>
     <item quantity="other">%s годин</item>
   </plurals>
-  <plurals name="nbMinutes">
-    <item quantity="one">%s минута</item>
-    <item quantity="few">%s минуты</item>
-    <item quantity="other">%s минут</item>
+  <plurals name="nbDays">
+    <item quantity="one">%s динь</item>
+    <item quantity="few">%s дны</item>
+    <item quantity="other">%s дню</item>
   </plurals>
   <string name="time">Час</string>
   <string name="rating">Рейтінґ</string>
@@ -304,7 +309,7 @@
     <item quantity="other">%s бавок из вами</item>
   </plurals>
   <string name="ok">Йов</string>
-  <string name="cancel">Удмінити</string>
+  <string name="cancel">Вудмінити</string>
   <string name="whiteRanOutOfTime" comment="whiteTimeOut&#10;&#10;Shows when White's time has run out. Is followed by the end condition, for example&#10;'White ran out of time · Draw'">У білых ся кунчив час</string>
   <string name="blackRanOutOfTime" comment="blackTimeOut&#10;&#10;Shows when Black's time has run out. Is followed by the end condition, for example&#10;'Black ran out of time · Draw'">У чорных ся кунчив час</string>
   <string name="drawOfferSent">Понука ремізы загната</string>
@@ -315,7 +320,7 @@
   <string name="blackDeclinesDraw">Чорні удвергли ремізу</string>
   <string name="yourOpponentOffersADraw">Ваш противник понукує ремізу</string>
   <string name="accept">Прияти</string>
-  <string name="decline">Удхылити</string>
+  <string name="decline">Вудхылити</string>
   <string name="playingRightNow">Бавит ся типирь</string>
   <string name="eventInProgress">Бавит ся типирь</string>
   <string name="finished">Довершеный</string>
@@ -354,6 +359,11 @@
     <item quantity="one">%s рейтінґова</item>
     <item quantity="few">%s рейтінґові</item>
     <item quantity="other">%s рейтінґовых</item>
+  </plurals>
+  <plurals name="nbRatedGames">
+    <item quantity="one">%s рейтінґова бавка</item>
+    <item quantity="few">%s рейтінґові бавкы</item>
+    <item quantity="other">%s рейтінґовых бавок</item>
   </plurals>
   <plurals name="nbWins">
     <item quantity="one">%s побіда</item>
@@ -530,7 +540,7 @@
   <string name="tournamentCalendar">Турнірный календарь</string>
   <string name="conditionOfEntry">Мусайно:</string>
   <string name="advancedSettings">Доповнителні штімованя</string>
-  <string name="safeTournamentName">Выберіт про турнір як мож май безпечну назву.</string>
+  <string name="safeTournamentName">Вуберіт про турнір як мож май безпечну назву.</string>
   <string name="inappropriateNameWarning">Кідь назва хоть мало буде непристойнов, вас можут забанити.</string>
   <string name="emptyTournamentName">Лишіт пустым, обы назвати в чисть случайного знамого шахматісты.</string>
   <string name="makePrivateTournament">Учинити турнір закрытым и ограничити приступ паролов</string>
@@ -555,7 +565,7 @@
   <string name="draws">Реміз</string>
   <string name="averageOpponent">Серидньый рейтінґ противника</string>
   <string name="boardEditor">Редактор дощкы</string>
-  <string name="setTheBoard">Выбрати позіцію</string>
+  <string name="setTheBoard">Вубрати позіцію</string>
   <string name="popularOpenings">Популарні дебюты</string>
   <string name="endgamePositions">Ендшпільові позіції</string>
   <string name="chess960StartPosition">Стартова позіція в шахматах Фішера: %s</string>
@@ -580,7 +590,7 @@
   <string name="socialMediaLinks">Удкликованя на соцсіткы</string>
   <string name="oneUrlPerLine">Єден URL на шорик.</string>
   <string name="inlineNotation">Нотація в текстови</string>
-  <string name="makeAStudy">Убы вскотити и поділити ся, попробуйте вытворити штудію.</string>
+  <string name="makeAStudy">Убы вскотити и поділити ся, попробуйте вутворити штудію.</string>
   <string name="clearLocalData">Стерти локалні дані</string>
   <string name="previouslyOnLichessTV">Адде на Lichess TV</string>
   <string name="onlinePlayers">Бавлячі онлайн</string>
@@ -615,10 +625,10 @@
   <string name="posts">Уповісткы</string>
   <string name="lastPost">Послід. публікація</string>
   <string name="views">Позирань</string>
-  <string name="replies">Удвіты</string>
+  <string name="replies">Вудвіты</string>
   <string name="replyToThisTopic">Удповісти в сюй тимі</string>
-  <string name="reply">Удвітити</string>
-  <string name="reopen">Удперти зась</string>
+  <string name="reply">Вудвітити</string>
+  <string name="reopen">Переудкрыти</string>
   <string name="quote">Цітовати</string>
   <string name="postEdited">едітовано</string>
   <string name="message">Уповістка</string>
@@ -750,6 +760,7 @@
   <string name="hostColorX">Світ творитиля: %s</string>
   <string name="yourPendingSimuls">Чекавучі на вас сеансы</string>
   <string name="createdSimuls">Недавно учинені сеансы</string>
+  <string name="newSimul">Новый сеанс</string>
   <string name="signUpToHostOrJoinASimul">Зайдіт, убы учинити сеанс вадь прикапчати ся д ньому</string>
   <string name="noSimulFound">Сеанс не найденый</string>
   <string name="noSimulExplanation">Сього сеанса єдночасної бавкы ниє.</string>
@@ -793,7 +804,7 @@
   <string name="tournamentHomeTitle">Шахматні турніры из другым контролом часу ай варіантами</string>
   <string name="tournamentHomeDescription">Бавте у скорі шахматы на турнірах! Вуберіт любый из офіціалных турніру Лічесс вадь учиніт свуй. Булет, Бліц, Класіка, Фішера, Корол у цинтрі, Тришахы тай повно другых штімовань про бесконечноє шахматноє радованя.</string>
   <string name="tournamentNotFound">Турнір не найденый</string>
-  <string name="tournamentDoesNotExist">Сись турнір не еґзістує</string>
+  <string name="tournamentDoesNotExist">Сись турнір не еґзістує.</string>
   <string name="tournamentMayHaveBeenCanceled">Турнір може быти удміненый, кідь вшиткі бавлячі лишили го перед стартом.</string>
   <string name="returnToTournamentsHomepage">Головный бук турніру</string>
   <string name="weeklyPerfTypeRatingDistribution">Тыждньовоє діленя за рейтінґом %s</string>
@@ -830,23 +841,27 @@
   <string name="crosstable">Скор</string>
   <string name="youCanAlsoScrollOverTheBoardToMoveInTheGame">Покрутіт колесо мыші на дощці убы полистати ходы у бавці.</string>
   <string name="scrollOverComputerVariationsToPreviewThem">Пролистуйте варіанты обы побзерати їх.</string>
+  <string name="analysisShapesHowTo">Убы мальовати на дощці кругы ци стрілкы, хоснуйте ЛҐМ вадь shift+ПҐМ. Убы дустати иншакі цвіта, комбінуйте такі ґомбичкы:</string>
+  <string name="primaryColorArrowsHowTo">Ctrl вадь shift = червеный; Command, alt вадь meta = синый; кажда вышеназвана = жовтый.</string>
   <string name="letOtherPlayersMessageYou">Позволити другым бавлячам писати вам</string>
   <string name="receiveForumNotifications">Доставати увідоменя коли вас споминавут на форумови</string>
   <string name="shareYourInsightsData">Ділити ся свойов аналітіков</string>
   <string name="withNobody">Ни з кым</string>
   <string name="withFriends">З цімборами</string>
   <string name="withEverybody">Из ушыткыма</string>
-  <string name="kidMode">Дїтськый режім</string>
+  <string name="kidMode">Дітськый режім</string>
   <string name="kidModeIsEnabled">Дітськый режім запаленый.</string>
-  <string name="kidModeExplanation">Се про безопасность. У дітському режімови ушиткі комунікації выключені. Уключіт їх для своих дітий вадь студенту, обы щитити їх од другых інтернет хосновачу.</string>
+  <string name="kidModeExplanation">Се про безопасность. У дітському режімови ушиткі комунікації вуключені. Уключіт їх для своих дітий вадь студенту, обы щитити їх од другых інтернет хосновачу.</string>
   <string name="inKidModeTheLichessLogoGetsIconX">У дїтському режімови од лоґо ся придає %s, бы сьте знали ож ваші дїти у безопасности.</string>
-  <string name="askYourChessTeacherAboutLiftingKidMode">Ваш акаунт корманованый. Попросіт выключити вашого учителя вам дїтськый режім.</string>
+  <string name="askYourChessTeacherAboutLiftingKidMode">Ваш акаунт корманованый. Попросіт вуключити вашого учителя вам дїтськый режім.</string>
   <string name="enableKidMode">Запалити дітськый режім</string>
   <string name="disableKidMode">Загасити дітськый режім</string>
   <string name="security">Безопасность</string>
+  <string name="activeSessionsDescription">Се испис девайсу и аплікацій, через котрі заходили на ваш акаунт. Кідь исьте замітили пудозрілу активность, то &lt;a href=\'%1$s\'&gt;, провірьте електронну пошту на восстановліня приступа&lt;/a&gt; и &lt;a href=\'%2$s\'&gt; поміняйте паролу&lt;/a&gt;.</string>
   <string name="sessions">Сесії</string>
   <string name="revokeAllSessions">збити усі сесії</string>
   <string name="playChessEverywhere">Бавте шахматы усяде</string>
+  <string name="everybodyGetsAllFeaturesForFree">Всі можності про всьых задарь</string>
   <string name="viewTheSolution">Побзирати рішіня</string>
   <string name="noChallenges">Ноль кликань.</string>
   <plurals name="availableInNbLanguages">
@@ -854,40 +869,62 @@
     <item quantity="few">Приступно на %s бисїдох!</item>
     <item quantity="other">Приступно на %s бисїдох!</item>
   </plurals>
+  <string name="xHostsY">%1$s учинив %2$s</string>
+  <string name="xJoinsY">%1$s прикапчав ся д %2$s</string>
+  <string name="xLikesY">%1$s полюбило ся %2$s</string>
   <string name="like">Любить ся</string>
   <string name="liked">Ублюблено</string>
   <string name="quickPairing">Шіковна партія</string>
   <string name="lobby">Чекарня</string>
   <string name="anonymous">Анонім</string>
+  <string name="yourScoreLabel">Ваш резултат</string>
+  <string name="yourScore">Ваш резултат: %s</string>
   <string name="language">Бисїда</string>
   <string name="allLanguages">Всі языкы</string>
+  <string name="background">Позадина</string>
   <string name="theme">Тема</string>
   <string name="light">Світлый</string>
   <string name="dark">Темный</string>
   <string name="picture">Фотька</string>
   <string name="deviceTheme">Сістемна тема</string>
+  <string name="roundness">Вукругліня</string>
+  <string name="backgroundImage">Ображчик на позадину</string>
+  <string name="backgroundImageUrl">URL ображчика на позадину:</string>
+  <string name="imageOpacity">Прозрачность</string>
   <string name="board">Дощка</string>
   <string name="size">Розмір</string>
   <string name="opacity">Прозрачность</string>
+  <string name="brightness">Світлость</string>
   <string name="contrast">Контраст</string>
   <string name="hue">Тон</string>
   <string name="pieceSet">Тема фіґур</string>
+  <string name="showLess">Указати менше</string>
+  <string name="showMore">Указати булше</string>
   <string name="usernameAlreadyUsed">Сисе имня уже занято, попробуйте другоє.</string>
-  <string name="usernameCharsInvalid">Имня має мати лем ціфры, числа, подчеркув ай дефісув.</string>
+  <string name="usernamePrefixInvalid">Имня мусит ся зачинати на букву.</string>
+  <string name="usernameSuffixInvalid">Имня мусит ся кунчати буквов вадь ціфров.</string>
+  <string name="usernameCharsInvalid">Имня має мати лем ціфры, числа, пудчеркы ай дефісы.</string>
+  <string name="usernameUnacceptable">Се мня вже занято вадь недопустимоє.</string>
+  <string name="playChessInStyle">У шахматному стилови</string>
+  <string name="chessBasics">Основы шахмат</string>
   <string name="coaches">Тренеры</string>
   <string name="invalidPgn">Недобрый PGN</string>
   <string name="invalidFen">Недобрый FEN</string>
   <string name="custom">Своя бавка</string>
-  <string name="bestWasX">Лїпшым быв %s</string>
-  <string name="next">Дале</string>
-  <string name="solution">Одвіт</string>
-  <string name="doItAgain">Ищи раз</string>
-  <string name="advantage">Лїпшина</string>
-  <plurals name="nbSeconds">
-    <item quantity="one">%s секунда</item>
-    <item quantity="few">%s секунды</item>
-    <item quantity="other">%s секунд</item>
+  <string name="notifications">Убвіщіня</string>
+  <string name="notificationsX">Убвіщіня: %1$s</string>
+  <string name="perfRatingLabel">Рейтiнґ: %s.</string>
+  <string name="yourRatingIsX">Ваш рейтінґ: %s</string>
+  <plurals name="nbSecondsToPlayTheFirstMove">
+    <item quantity="one">%s секунда на первый ход</item>
+    <item quantity="few">%s секунды на первый ход</item>
+    <item quantity="other">%s секунд на первый ход</item>
   </plurals>
+  <string name="bestWasX">Ліпшым быв %s</string>
+  <string name="next">Дале</string>
+  <string name="solution">Удвіт</string>
+  <string name="doItAgain">Ищи раз</string>
+  <string name="advantage">Ліпшина</string>
   <string name="opening">Дебют</string>
   <string name="endgame">Ендшпіль</string>
   <string name="playX">Зограти %s</string>
@@ -926,12 +963,16 @@
 То фунґує лем на прості бавкы, а не варіанты.
 Вы можете хосновати %s для учиненя позіції FEN, а пак вписати ї туй. 
 Лишіт поле пустым, бы бавкы зачинали ся из простої позіції.</string>
-  <string name="simulFeaturedHelp">Указовати ваш сеанс на %s. Выключіт для личных сеансув.</string>
+  <string name="simulFeaturedHelp">Указовати ваш сеанс на %s. Вуключіт для личных сеансув.</string>
+  <string name="simulDescriptionHelp">Хочете дашто уповісти учасникам?</string>
+  <string name="youCanFormatTextUsing" comment="%s is &quot;Markdown&quot;, a proper noun. As such, the word is intentionally kept as a variable.&#10;&#10;Markdown is a markup language - a type of code that lets you format text (e.g. to create bold text).&#10;&#10;The text links to a reference guide for using Markdown to format text.">Годні сьте форматовати текст из %s.</string>
+  <string name="embedsAvailable">Вставте удкликованя на бавку вадь штудію, убы добавити єї.</string>
   <string name="inYourLocalTimezone">У вашому часовому поясі</string>
   <string name="tournChat">Турнірный чет</string>
   <string name="noChat">Без чета</string>
   <string name="onlyTeamLeaders">Лем лідеры дружины</string>
   <string name="onlyTeamMembers">Лем участникы дружины</string>
+  <string name="moveListNavigation" comment="navigateMoveTree&#10;&#10;Appears in the keyboard shortcuts/help screen. The 'move tree' is simply the list of moves.">Навіґацію по испису ходу</string>
   <string name="mouseTricks">Кываня мыши</string>
   <string name="toggleLocalAnalysis">Уключити компюторный аналіз</string>
   <string name="toggleAllAnalysis">Уключити компюторный аналіз (и серверный)</string>
@@ -940,6 +981,7 @@
   <string name="focusChat">Перейти у чет</string>
   <string name="showHelpDialog">Указати оболок помочи</string>
   <string name="reopenYourAccount">Переодкрыти свуй акаунт</string>
+  <string name="reopenYourAccountDescription">Кідь сьте закрыли свуй акаунт, а з того часу сьте передумали, є у вас можность го вернути.</string>
   <string name="emailAssociatedToaccount">Адрес почты, приязаный од сьому акаунтови</string>
   <string name="sentEmailWithLink">Мы загнали вам письмо из одкликованьом.</string>
   <string name="tournamentEntryCode">Код турніра</string>
@@ -947,16 +989,26 @@
   <string name="gameInProgress">Тепирь бавите из %s.</string>
   <string name="abortTheGame">Одмінити бавку</string>
   <string name="resignTheGame">Здати ся</string>
+  <string name="youCantStartNewGame">Не годні сьте зачати нову партію, кідь типирь ваш ход.</string>
   <string name="since">Из</string>
   <string name="until">До</string>
   <string name="lichessDbExplanation">Рейтінґові партії вшыткых бавлячув Lichess</string>
   <string name="switchSides">Перемінити бук</string>
+  <string name="instructions">Інструкція</string>
+  <string name="showMeEverything">Указати вшитко</string>
+  <string name="nothingToSeeHere">Туй раз ничого ниє.</string>
   <string name="stats">Стата</string>
+  <string name="accessibility">Доступность</string>
   <string name="online" comment="status of a user">у сіті</string>
   <string name="offline" comment="status of a user">не у сіті</string>
   <string name="search">Гляданя</string>
+  <string name="clearSearch">Стерти гляданя</string>
+  <string name="searchInX">Гляданя в „%s­“</string>
+  <string name="thereAreNoResultsForX">Нич не найдено про „%s­“</string>
   <string name="tags">Міткы</string>
+  <string name="enPassant">Битя на проході</string>
   <string name="settings">Штімованя</string>
+  <string name="verifyingYourDevice">Провірка девайса...</string>
   <string name="boards">Дощкы</string>
   <string name="write">Написати</string>
   <string name="preview">Передвид</string>
