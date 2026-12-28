@@ -2,6 +2,8 @@ import { isEmpty } from 'lib';
 import { displayColumns } from 'lib/device';
 import type { ContinueMode, GameData } from 'lib/game';
 import { licon } from 'lib/licon';
+import { position } from 'lib/nosweat/core';
+import { muteText } from 'lib/nosweat/i18n';
 import { structuredCloneLite } from 'lib/tree/ops';
 import { domDialog, bind, dataIcon, hl, type VNode } from 'lib/view';
 
@@ -83,6 +85,26 @@ function studyButton(ctrl: AnalyseCtrl) {
   );
 }
 
+function maiaDrill(ctrl: AnalyseCtrl) {
+  if (!ctrl.noSweat || ctrl.ongoing || ctrl.isEmbed || ctrl.study || ctrl.practice || ctrl.retro)
+    return undefined;
+  const fen = ctrl.node.fen;
+  const pos = position(fen);
+  if (pos.isEnd() || pos.halfmoves >= 100) return undefined;
+  return hl(
+    'a',
+    {
+      attrs: {
+        ...dataIcon(licon.Bullseye),
+        href: '/learn?openings=1#fen=' + encodeURIComponent(fen),
+        target: '_blank',
+        rel: 'noopener',
+      },
+    },
+    muteText('TrainerPracticeMaia', 'Practice against Maia'),
+  );
+}
+
 export function view(ctrl: AnalyseCtrl): VNode {
   const d = ctrl.data;
   const canContinue = !ctrl.ongoing && d.game.variant.key === 'standard';
@@ -124,6 +146,7 @@ export function view(ctrl: AnalyseCtrl): VNode {
           { hook: bind('click', () => ctrl.togglePractice()), attrs: dataIcon(licon.Bullseye) },
           i18n.site.practiceWithComputer,
         ),
+      maiaDrill(ctrl),
       canRetro &&
         hl(
           'button',
