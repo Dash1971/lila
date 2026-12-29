@@ -156,3 +156,28 @@ class NoSweatAbandonTest extends munit.FunSuite:
         _ => fail("unhealthy poll must not claim"),
         _ => fail("unhealthy poll must not flag")
       )
+
+  test("Maia can answer only the same pending human offer on a live clock"):
+    for color <- List(Color.White, Color.Black) do
+      val moves = color.fold("1. e4 e5 2. Nf3 *", "1. e4 e5 *")
+      val g = game(moves = moves, botColor = color)
+      val offered = g.updatePlayer(!color, _.copy(isOfferingDraw = true))
+      val pov = offered.pov(color)
+      val reply =
+        RoundAsyncActor.MaiaDrawReply(pov.playerId, g.ply.value, chess.format.Fen.write(g.chess).value, true)
+      assert(reply.current(pov))
+      assert(!reply.current(g.pov(color)))
+      assert(!reply.current(offered.pov(!color)))
+      assert(!reply.copy(ply = 99).current(pov))
+      assert(!reply.copy(fen = "old").current(pov))
+      val expired =
+        offered.copy(chess = offered.chess.copy(clock = g.clock.map(_.giveTime(!color, Centis(-360000)))))
+      assert(!reply.current(expired.pov(color)))
+
+  test("a draw offered during Maia's turn can only be declined"):
+    val g = game(moves = "1. e4 e5 2. Nf3 *").updatePlayer(Color.White, _.copy(isOfferingDraw = true))
+    val pov = g.pov(Color.Black)
+    val reply =
+      RoundAsyncActor.MaiaDrawReply(pov.playerId, g.ply.value, chess.format.Fen.write(g.chess).value, false)
+    assert(reply.current(pov))
+    assert(!reply.copy(accept = true).current(pov))
