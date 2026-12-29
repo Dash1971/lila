@@ -41,7 +41,7 @@ jobs:
       - name: Build and test the native board and analysis extensions
         working-directory: lila
         run: |
-          npm install --global pnpm@12.9.0
+          npm install --global pnpm@12.10.0
           pnpm install --frozen-lockfile
           (cd ui/.build && pnpm install --frozen-lockfile)
           node "$GITHUB_WORKSPACE/mute-chess/puzzles/validate.mjs" "$GITHUB_WORKSPACE/lila/node_modules/.pnpm/chessops@0.15.1/node_modules/chessops"
