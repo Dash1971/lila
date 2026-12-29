@@ -9,8 +9,9 @@ import {
   type VNode,
 } from 'snabbdom';
 
+import * as domData from 'lib/data';
 import { licon, type LiconValue } from 'lib/licon';
-import { icon, onInsert, initMiniBoardWith, getChessground } from 'lib/view';
+import { icon, onInsert, initMiniBoardWith } from 'lib/view';
 
 import type { BoardPrefs } from './drillBoard';
 import { t } from './drillLibrary';
@@ -114,7 +115,7 @@ function row(c: Trainer, l: Line, family?: string) {
               addDimensionsCssVarsTo: el,
             });
           }),
-          destroy: v => getChessground(v.elm as HTMLElement).destroy(),
+          destroy: v => domData.get<CgApi>(v.elm as HTMLElement, 'chessground')?.destroy(),
         },
       }),
       h('span.ot-details', [

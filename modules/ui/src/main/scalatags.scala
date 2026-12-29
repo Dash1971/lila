@@ -65,9 +65,6 @@ trait ScalatagsSnippets:
   val badTag = tag("bad")
   val timeTag = tag("time")
   val dialog = tag("dialog")
-  val svgTag = tag("svg")
-  val svgGroupTag = tag("g")
-  val svgTextTag = tag("text")
   val details = tag("details")
   val summary = tag("summary")
   val abbr = tag("abbr")
@@ -124,7 +121,6 @@ object ScalatagsTemplate extends ScalatagsTemplate
 // generic extensions
 trait ScalatagsExtensions:
 
-  export Context.ctxMe
   export lila.core.perm.Granter
 
   given Render[Icon] = _.value

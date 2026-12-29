@@ -95,9 +95,13 @@ final class HttpFilter(
     lila.mon.http.time(actionName).record(reqTime)
     if net.logRequests then logger.info(s"$statusCode $client $req $actionName ${reqTime}ms")
     mobile.foreach(lila.mon.http.mobileCount(actionName, _))
-    apiAgent(req, client).foreach: agent =>
-      lila.mon.http.apiAgentCount(actionName, agent).increment()
+    apiAgent(req, client)
+      .filter(agentFreq.apply)
+      .foreach: agent =>
+        lila.mon.http.apiAgentCount(actionName, agent).increment()
     result
+
+  private val agentFreq = scalalib.cache.FrequencyThreshold[String](50, 1.hour)
 
   private def serveAssets(res: Fu[Result]) =
     res.dmap:
@@ -132,9 +136,7 @@ private object HttpFilter:
   private def logger = lila.log("http")
 
   def apiAgent(req: Req, client: ClientName): Option[String] =
-    val isApiAgent = !client.isMobile && !client.isLichobile && {
-      HTTPRequest.isApi(req) || req.path.endsWith(".pgn")
-    }
+    val isApiAgent = !client.isMobile && !client.isLichobile && HTTPRequest.isApiOrPgn(req)
     isApiAgent.option:
       val ua = apiAgentFromUa(HTTPRequest.userAgent(req))
       (ua == "mozilla").so(HTTPRequest.origin(req).map(apiAgentFromOrigin)) | ua

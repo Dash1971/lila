@@ -92,7 +92,7 @@ object user:
     def isBot = title.contains(PlayerTitle.BOT)
     def noBot = !isBot
 
-    def rankable = enabled.yes && noBot && !marks.rankban
+    def rankable = enabled.yes && noBot && !lame && !marks.rankban
 
     def withPerf(perf: Perf): WithPerf = WithPerf(this, perf)
 
@@ -345,7 +345,7 @@ object user:
   trait FlairApi:
     val adminFlairs: Set[Flair]
     def formField(anyFlair: Boolean = false, asAdmin: Boolean = false): play.api.data.Mapping[Option[Flair]]
-    def find(name: String): Option[Flair]
+    def set(name: String)(using Me): Option[Flair]
 
   /* User who is currently logged in */
   opaque type Me = User
